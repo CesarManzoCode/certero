@@ -10,6 +10,11 @@ Fuente única de lo que el proyecto no demuestra. Ningún otro archivo los repit
 - El gobernador de CPU y el turbo no se fijan (requieren sudo); solo se registran. Tampoco se vacían cachés entre corridas.
 - Las referencias se compilan desde fuentes fijadas con el GCC de la máquina; MiniSat necesita `-fpermissive` y enlace dinámico de zlib con GCC 16. No son los binarios de la competencia.
 
+## Solucionador
+
+- certero acepta a lo sumo 2^29 − 1 variables; una cabecera con más es error de lectura.
+- Las cláusulas largas viven en una arena de a lo sumo 2^31 − 1 palabras de 32 bits (8 GiB); una fórmula o un conjunto de aprendidas que no quepa ahí se trata como falta de memoria y responde `s UNKNOWN`.
+
 ## Certificados
 
 - Una UNSAT cuya verificación no termina dentro de su límite cuenta como no resuelta.

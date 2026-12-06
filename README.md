@@ -20,6 +20,23 @@ El código lo genera IA (Claude, de Anthropic); el proyecto lo declara así en s
 | K2 | Rendimiento, medición del Main 2025 sin red, instancias inéditas | Pendiente |
 | K3 | Informe publicado y paquete de inscripción | Pendiente |
 
+## Compilar y usar
+
+```sh
+make
+build/certero [opciones] INPUT [PROOF]
+```
+
+`make` deja el binario en `build/certero`; solo necesita `gcc`, GNU Make y libc. `INPUT` es una fórmula DIMACS CNF sin comprimir; si se da `PROOF`, certero escribe ahí la prueba DRAT. Opciones:
+
+- `--proof-format=binary|text`: formato de la prueba (por omisión `binary`).
+- `--proof-max-bytes=N`: responde `s UNKNOWN` antes de que la prueba pase de N bytes.
+- `--time-limit=S`: responde `s UNKNOWN` tras S segundos de reloj.
+- `--no-preprocess`: desactiva el preprocesamiento.
+- `--version`: imprime la versión.
+
+La respuesta sigue el formato de la SAT Competition y el código de salida es 10 (SAT), 20 (UNSAT), 0 (UNKNOWN) o 1 (error). `make check` compila y corre los tests.
+
 ## Documentos
 
 - [`vault/CONTRACT.md`](vault/CONTRACT.md): qué hace el sistema y todas las decisiones de diseño.
