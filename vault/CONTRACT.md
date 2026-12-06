@@ -116,6 +116,7 @@ Todo se ejecuta desde la raíz con `python3 -m bench <subcomando>` (paquete `ben
 ### 5.2 Artefactos crudos (`work/`, ignorado por git)
 
 - `work/dl/`: descargas (`satlib/<tarball>`, `main/<hash>.cnf.xz`, `refs/<nombre>.tar.gz`, `meta.db`).
+- `work/build/`: árboles de compilación de las referencias y los verificadores.
 - `work/tools/drat-trim/drat-trim`, `work/tools/cake_lpr/cake_lpr`.
 - `work/refs/minisat/minisat`, `work/refs/glucose/glucose`, `work/refs/cadical/cadical`, `work/refs/kissat/kissat` (copias de los binarios compilados).
 - `work/instances/<conjunto>/<nombre>.cnf`: instancias sin comprimir, con nombre plano (el nombre base del archivo dentro del tarball). Los archivos de los conjuntos aleatorios de SATLIB terminan con una línea `%` seguida de `0`; al extraerlos, el banco corta el archivo antes de la primera línea que empieza con `%` (D40). Ningún otro archivo se modifica. Conjuntos: `uf20`, `uf50`, `uuf50`, `uf100`, `uuf100`, `uf250`, `uuf250`, `dimacs`, `diff`, `main` (nombre = hash GBD). Las de `newbench` se leen de `competition/benchmarks/`.
@@ -457,10 +458,249 @@ a40862e52dfdce78620b037254579a02dbda8182d2879433658a4c15cb00327c  Benchmarks/SAT
 
 ## Anexo C. Estado esperado del conjunto DIMACS (240 archivos)
 
-Reglas por familia (de SATLIB): `aim-*-yes1-*` sat, `aim-*-no-*` unsat; `bf*` unsat; `dubois*` unsat salvo `dubois100.cnf` (D35); `f*` (LRAN) sat; `g*` (GCP) sat; `hanoi*` sat; `ii*` sat; `par*` sat; `hole*` unsat; `pret*` unsat. JNH y SSA por la lista de abajo. Tabla completa (`familia/archivo estado`):
+Reglas por familia (de SATLIB): `aim-*-yes1-*` sat, `aim-*-no-*` unsat; `bf*` unsat; `dubois*` unsat salvo `dubois100.cnf` (D35); `f*` (LRAN) sat; `g*` (GCP) sat; `hanoi*` sat; `ii*` sat; `par*` sat; `hole*` unsat; `pret*` unsat. JNH y SSA por la lista de abajo, que es el acuerdo de Kissat 4.0.4 (con `--relaxed`) y CaDiCaL 3.1.0 con 60 s cada uno (16 JNH sat, como dice SATLIB; 4 SSA sat y 4 unsat). Ambos respondieron lo mismo en 218 archivos; en 10 respondió solo uno (CaDiCaL rechaza por formato los ocho `pret*` y `dubois100.cnf`, Kissat no terminó `g125.18`) y en 12 ninguno (`g125.17`, `g250.29` y los diez `par32*`), donde vale la regla de familia. Ninguna respuesta contradijo una regla de familia. La familia es el nombre del tarball sin `.tar.gz`. Tabla completa (`familia/archivo estado`):
 
 ```
-@@ANNEX_C@@
+aim/aim-100-1_6-no-1.cnf unsat
+aim/aim-100-1_6-no-2.cnf unsat
+aim/aim-100-1_6-no-3.cnf unsat
+aim/aim-100-1_6-no-4.cnf unsat
+aim/aim-100-1_6-yes1-1.cnf sat
+aim/aim-100-1_6-yes1-2.cnf sat
+aim/aim-100-1_6-yes1-3.cnf sat
+aim/aim-100-1_6-yes1-4.cnf sat
+aim/aim-100-2_0-no-1.cnf unsat
+aim/aim-100-2_0-no-2.cnf unsat
+aim/aim-100-2_0-no-3.cnf unsat
+aim/aim-100-2_0-no-4.cnf unsat
+aim/aim-100-2_0-yes1-1.cnf sat
+aim/aim-100-2_0-yes1-2.cnf sat
+aim/aim-100-2_0-yes1-3.cnf sat
+aim/aim-100-2_0-yes1-4.cnf sat
+aim/aim-100-3_4-yes1-1.cnf sat
+aim/aim-100-3_4-yes1-2.cnf sat
+aim/aim-100-3_4-yes1-3.cnf sat
+aim/aim-100-3_4-yes1-4.cnf sat
+aim/aim-100-6_0-yes1-1.cnf sat
+aim/aim-100-6_0-yes1-2.cnf sat
+aim/aim-100-6_0-yes1-3.cnf sat
+aim/aim-100-6_0-yes1-4.cnf sat
+aim/aim-200-1_6-no-1.cnf unsat
+aim/aim-200-1_6-no-2.cnf unsat
+aim/aim-200-1_6-no-3.cnf unsat
+aim/aim-200-1_6-no-4.cnf unsat
+aim/aim-200-1_6-yes1-1.cnf sat
+aim/aim-200-1_6-yes1-2.cnf sat
+aim/aim-200-1_6-yes1-3.cnf sat
+aim/aim-200-1_6-yes1-4.cnf sat
+aim/aim-200-2_0-no-1.cnf unsat
+aim/aim-200-2_0-no-2.cnf unsat
+aim/aim-200-2_0-no-3.cnf unsat
+aim/aim-200-2_0-no-4.cnf unsat
+aim/aim-200-2_0-yes1-1.cnf sat
+aim/aim-200-2_0-yes1-2.cnf sat
+aim/aim-200-2_0-yes1-3.cnf sat
+aim/aim-200-2_0-yes1-4.cnf sat
+aim/aim-200-3_4-yes1-1.cnf sat
+aim/aim-200-3_4-yes1-2.cnf sat
+aim/aim-200-3_4-yes1-3.cnf sat
+aim/aim-200-3_4-yes1-4.cnf sat
+aim/aim-200-6_0-yes1-1.cnf sat
+aim/aim-200-6_0-yes1-2.cnf sat
+aim/aim-200-6_0-yes1-3.cnf sat
+aim/aim-200-6_0-yes1-4.cnf sat
+aim/aim-50-1_6-no-1.cnf unsat
+aim/aim-50-1_6-no-2.cnf unsat
+aim/aim-50-1_6-no-3.cnf unsat
+aim/aim-50-1_6-no-4.cnf unsat
+aim/aim-50-1_6-yes1-1.cnf sat
+aim/aim-50-1_6-yes1-2.cnf sat
+aim/aim-50-1_6-yes1-3.cnf sat
+aim/aim-50-1_6-yes1-4.cnf sat
+aim/aim-50-2_0-no-1.cnf unsat
+aim/aim-50-2_0-no-2.cnf unsat
+aim/aim-50-2_0-no-3.cnf unsat
+aim/aim-50-2_0-no-4.cnf unsat
+aim/aim-50-2_0-yes1-1.cnf sat
+aim/aim-50-2_0-yes1-2.cnf sat
+aim/aim-50-2_0-yes1-3.cnf sat
+aim/aim-50-2_0-yes1-4.cnf sat
+aim/aim-50-3_4-yes1-1.cnf sat
+aim/aim-50-3_4-yes1-2.cnf sat
+aim/aim-50-3_4-yes1-3.cnf sat
+aim/aim-50-3_4-yes1-4.cnf sat
+aim/aim-50-6_0-yes1-1.cnf sat
+aim/aim-50-6_0-yes1-2.cnf sat
+aim/aim-50-6_0-yes1-3.cnf sat
+aim/aim-50-6_0-yes1-4.cnf sat
+bf/bf0432-007.cnf unsat
+bf/bf1355-075.cnf unsat
+bf/bf1355-638.cnf unsat
+bf/bf2670-001.cnf unsat
+dubois/dubois100.cnf sat
+dubois/dubois20.cnf unsat
+dubois/dubois21.cnf unsat
+dubois/dubois22.cnf unsat
+dubois/dubois23.cnf unsat
+dubois/dubois24.cnf unsat
+dubois/dubois25.cnf unsat
+dubois/dubois26.cnf unsat
+dubois/dubois27.cnf unsat
+dubois/dubois28.cnf unsat
+dubois/dubois29.cnf unsat
+dubois/dubois30.cnf unsat
+dubois/dubois50.cnf unsat
+f/f1000.cnf sat
+f/f2000.cnf sat
+f/f600.cnf sat
+gcp-large/g125.17.cnf sat
+gcp-large/g125.18.cnf sat
+gcp-large/g250.15.cnf sat
+gcp-large/g250.29.cnf sat
+hanoi/hanoi4.cnf sat
+hanoi/hanoi5.cnf sat
+inductive-inference/ii16a1.cnf sat
+inductive-inference/ii16a2.cnf sat
+inductive-inference/ii16b1.cnf sat
+inductive-inference/ii16b2.cnf sat
+inductive-inference/ii16c1.cnf sat
+inductive-inference/ii16c2.cnf sat
+inductive-inference/ii16d1.cnf sat
+inductive-inference/ii16d2.cnf sat
+inductive-inference/ii16e1.cnf sat
+inductive-inference/ii16e2.cnf sat
+inductive-inference/ii32a1.cnf sat
+inductive-inference/ii32b1.cnf sat
+inductive-inference/ii32b2.cnf sat
+inductive-inference/ii32b3.cnf sat
+inductive-inference/ii32b4.cnf sat
+inductive-inference/ii32c1.cnf sat
+inductive-inference/ii32c2.cnf sat
+inductive-inference/ii32c3.cnf sat
+inductive-inference/ii32c4.cnf sat
+inductive-inference/ii32d1.cnf sat
+inductive-inference/ii32d2.cnf sat
+inductive-inference/ii32d3.cnf sat
+inductive-inference/ii32e1.cnf sat
+inductive-inference/ii32e2.cnf sat
+inductive-inference/ii32e3.cnf sat
+inductive-inference/ii32e4.cnf sat
+inductive-inference/ii32e5.cnf sat
+inductive-inference/ii8a1.cnf sat
+inductive-inference/ii8a2.cnf sat
+inductive-inference/ii8a3.cnf sat
+inductive-inference/ii8a4.cnf sat
+inductive-inference/ii8b1.cnf sat
+inductive-inference/ii8b2.cnf sat
+inductive-inference/ii8b3.cnf sat
+inductive-inference/ii8b4.cnf sat
+inductive-inference/ii8c1.cnf sat
+inductive-inference/ii8c2.cnf sat
+inductive-inference/ii8d1.cnf sat
+inductive-inference/ii8d2.cnf sat
+inductive-inference/ii8e1.cnf sat
+inductive-inference/ii8e2.cnf sat
+jnh/jnh1.cnf sat
+jnh/jnh10.cnf unsat
+jnh/jnh11.cnf unsat
+jnh/jnh12.cnf sat
+jnh/jnh13.cnf unsat
+jnh/jnh14.cnf unsat
+jnh/jnh15.cnf unsat
+jnh/jnh16.cnf unsat
+jnh/jnh17.cnf sat
+jnh/jnh18.cnf unsat
+jnh/jnh19.cnf unsat
+jnh/jnh2.cnf unsat
+jnh/jnh20.cnf unsat
+jnh/jnh201.cnf sat
+jnh/jnh202.cnf unsat
+jnh/jnh203.cnf unsat
+jnh/jnh204.cnf sat
+jnh/jnh205.cnf sat
+jnh/jnh206.cnf unsat
+jnh/jnh207.cnf sat
+jnh/jnh208.cnf unsat
+jnh/jnh209.cnf sat
+jnh/jnh210.cnf sat
+jnh/jnh211.cnf unsat
+jnh/jnh212.cnf sat
+jnh/jnh213.cnf sat
+jnh/jnh214.cnf unsat
+jnh/jnh215.cnf unsat
+jnh/jnh216.cnf unsat
+jnh/jnh217.cnf sat
+jnh/jnh218.cnf sat
+jnh/jnh219.cnf unsat
+jnh/jnh220.cnf sat
+jnh/jnh3.cnf unsat
+jnh/jnh301.cnf sat
+jnh/jnh302.cnf unsat
+jnh/jnh303.cnf unsat
+jnh/jnh304.cnf unsat
+jnh/jnh305.cnf unsat
+jnh/jnh306.cnf unsat
+jnh/jnh307.cnf unsat
+jnh/jnh308.cnf unsat
+jnh/jnh309.cnf unsat
+jnh/jnh310.cnf unsat
+jnh/jnh4.cnf unsat
+jnh/jnh5.cnf unsat
+jnh/jnh6.cnf unsat
+jnh/jnh7.cnf sat
+jnh/jnh8.cnf unsat
+jnh/jnh9.cnf unsat
+parity/par16-1-c.cnf sat
+parity/par16-1.cnf sat
+parity/par16-2-c.cnf sat
+parity/par16-2.cnf sat
+parity/par16-3-c.cnf sat
+parity/par16-3.cnf sat
+parity/par16-4-c.cnf sat
+parity/par16-4.cnf sat
+parity/par16-5-c.cnf sat
+parity/par16-5.cnf sat
+parity/par32-1-c.cnf sat
+parity/par32-1.cnf sat
+parity/par32-2-c.cnf sat
+parity/par32-2.cnf sat
+parity/par32-3-c.cnf sat
+parity/par32-3.cnf sat
+parity/par32-4-c.cnf sat
+parity/par32-4.cnf sat
+parity/par32-5-c.cnf sat
+parity/par32-5.cnf sat
+parity/par8-1-c.cnf sat
+parity/par8-1.cnf sat
+parity/par8-2-c.cnf sat
+parity/par8-2.cnf sat
+parity/par8-3-c.cnf sat
+parity/par8-3.cnf sat
+parity/par8-4-c.cnf sat
+parity/par8-4.cnf sat
+parity/par8-5-c.cnf sat
+parity/par8-5.cnf sat
+pigeon-hole/hole10.cnf unsat
+pigeon-hole/hole6.cnf unsat
+pigeon-hole/hole7.cnf unsat
+pigeon-hole/hole8.cnf unsat
+pigeon-hole/hole9.cnf unsat
+pret/pret150_25.cnf unsat
+pret/pret150_40.cnf unsat
+pret/pret150_60.cnf unsat
+pret/pret150_75.cnf unsat
+pret/pret60_25.cnf unsat
+pret/pret60_40.cnf unsat
+pret/pret60_60.cnf unsat
+pret/pret60_75.cnf unsat
+ssa/ssa0432-003.cnf unsat
+ssa/ssa2670-130.cnf unsat
+ssa/ssa2670-141.cnf unsat
+ssa/ssa6288-047.cnf unsat
+ssa/ssa7552-038.cnf sat
+ssa/ssa7552-158.cnf sat
+ssa/ssa7552-159.cnf sat
+ssa/ssa7552-160.cnf sat
 ```
 
 ## Anexo D. Generador de CNF aleatorias (`tools/randcnf.py`)
@@ -486,8 +726,27 @@ Nombre de archivo: `r<n>-<s>.cnf`. Ejemplo de control: `r340-1.cnf` empieza con 
 
 ## Anexo E. Instancias inéditas
 
-`competition/benchmarks/r340-<s>.cnf`, n = 340, k = 3. Semilla, hash GBD, respuesta y tiempo de MiniSat medido en K0:
+`competition/benchmarks/r340-<s>.cnf`, n = 340, k = 3. Regla de selección: las 20 primeras semillas (de 1 en adelante) en las que MiniSat 2.2 fijado tardó más de 60 s; se midieron las semillas 1 a 35 con 3 MiniSat simultáneos y hasta dos procesos más en la máquina. Ninguno de los 20 hashes está en `meta.db` (sha256 de RESEARCH §2, 2026-12-06). Semilla, hash GBD, respuesta y tiempo de reloj de MiniSat:
 
 ```
-@@ANNEX_E@@
+ 1  1c7cb9d5a47ec17241fa2694dcf85309  unsat  218.9 s
+ 2  86b766295d39fae4c7cfb96b92c8e758  unsat  231.2 s
+ 3  44e2a580eee16c1b35e91768883f41f2  unsat  99.5 s
+ 6  1c77dbdcca574125fc408c5e6d46631e  sat    101.0 s
+ 7  05c4198b2ab62182ad034965a07bb39f  unsat  299.2 s
+ 8  81b84bd0204aec8b7e6abfe588b171cc  unsat  118.3 s
+10  e5f7fe487f122927d12f7b39593841fb  unsat  357.5 s
+12  390b1a3fa2693b772648baaad2263149  unsat  108.0 s
+14  9d921fba7b9fa7f8eae1f92be32b207c  unsat  194.0 s
+15  74312364f8f21559c90f4644f1baab1f  sat    206.4 s
+16  9100cb7f1a06d81b40f61b405891e997  sat    227.2 s
+17  fea665c81981023f5d6a52b523bca2ff  unsat  138.5 s
+20  0a6973ecea2f96ddc0b660e49cb39b75  sat    168.1 s
+21  8413d25ced4ccd4d7308902e95371e61  unsat  209.9 s
+22  d4aa5a88d40ae8aa185db34f5ee56c06  sat    280.4 s
+23  d1a49bd1953f63e511bda3b9e299080b  unsat  106.4 s
+27  0ed0f95f0f65c8bb1ee48cd61ab47d61  sat    364.2 s
+28  35c7625c602fd52b11909a5dd2189acd  unsat  276.8 s
+32  f607848ce9bc9edcba92384e4f9683ab  unsat  237.7 s
+35  e67f84025a1c59db322b6730d663f20b  unsat  237.1 s
 ```
