@@ -28,6 +28,7 @@ COMMANDS = {
     "proof-columns": ("bench.mainrun", "cmd_proof_columns"),
     "memory": ("bench.mainrun", "cmd_memory"),
     "conditions": ("bench.mainrun", "cmd_conditions"),
+    "newbench": ("bench.newbench", "cmd_newbench"),
 }
 
 

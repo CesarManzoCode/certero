@@ -12,6 +12,8 @@ Historial de cambios y decisiones de certero, en términos del producto. Formato
 
 - Medición del Main 2025 (K2): `instances` comprueba por hash GBD las 60 instancias del subconjunto; `measure` corre certero, MiniSat, Glucose, CaDiCaL y Kissat sobre ellas dentro de un espacio de nombres de usuario sin red (solo `lo`), intercalados por instancia, con 3 huecos, 600 s, 3000 s de verificación y 4 GiB, registra las condiciones de la máquina en `conditions.json`, no arranca una corrida con menos de 50 GiB libres y retoma las filas ya hechas. Los criterios `main-correct`, `main-cert`, `crashes`, `vs-minisat`, `proof-columns`, `memory` y `conditions` solo leen esas filas; la definición de instancia resuelta y el PAR-2 viven en `bench/scoring.py`. Tests nuevos en `tests/test_measure.py`.
 
+- Instancias inéditas para la inscripción (K2): 20 fórmulas 3-SAT aleatorias de 340 variables en `competition/benchmarks/`, generadas por el generador propio del proyecto y publicadas bajo la licencia MIT del repositorio. `newbench` comprueba su hash GBD, que ninguna esté en la base de GBD, corre MiniSat con 60 s y certero con 3600 s y verificación de la prueba, y exige al menos 10 instancias en las que MiniSat no termina en 60 s y certero da una respuesta certificada. Tests nuevos en `tests/test_newbench.py`.
+
 - Tests nuevos en `tests/test_inprocess.c`: vivificación sobre una base hecha a mano (cláusulas fortalecidas y orden adición-borrado en la prueba), orden del rephasing, lectura de una CNF de 200 000 variables y 800 000 cláusulas, y 200 fórmulas 3-SAT aleatorias de 60 variables resueltas con y sin inprocesamiento, con modelos comprobados y pruebas revisadas por un comprobador RUP propio del test.
 
 ## [0.1.0] - 2026-12-07 (K1)
