@@ -6,6 +6,8 @@ Historial de cambios y decisiones de certero, en términos del producto. Formato
 
 ### Añadido
 
+- Heurísticas finales de búsqueda: modos enfocado y estable alternados por fases de 1000·2^i conflictos; reinicios por medias móviles del LBD en modo enfocado y de Luby (unidad 1024) en modo estable, que reemplazan los reinicios provisionales; fase objetivo en modo estable; aprendidas en tres niveles por LBD con reducción periódica que nunca borra razones y compactación de la arena; simplificación en nivel 0 con sus líneas DRAT. `--proof-max-bytes` corta también en las líneas de borrado. La salida `c` informa cambios de modo, reducciones y simplificaciones. Tests nuevos en `tests/test_search.c`.
+
 - Primer solucionador CDCL (`build/certero`, versión 0.1.0): lectura DIMACS por tokens, prueba DRAT binaria o en texto, aprendizaje 1-UIP con minimización recursiva, EVSIDS, guardado de fase y reinicios de Luby. Opciones `--proof-format`, `--proof-max-bytes`, `--time-limit` y `--no-preprocess` (aceptada; el preprocesamiento llega después). `make check` compila y corre los tests en C.
 
 - Fundación del proyecto: contrato con las decisiones de diseño cerradas (solucionador CDCL en C11, pruebas DRAT binarias verificadas con drat-trim y con cake_lpr, comprobador de modelos independiente en Python), investigación con fuentes fijadas por commit y sha256, licencia MIT y CI que corre `make check`.

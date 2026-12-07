@@ -18,9 +18,15 @@ typedef struct SolverStats {
     uint64_t decisions;
     uint64_t propagations;
     uint64_t restarts;
+    uint64_t mode_switches;
     uint64_t learned;
     uint64_t learned_literals;
     uint64_t minimized_literals;
+    uint64_t reductions;
+    uint64_t reduced_clauses;    /* learned clauses deleted by reductions */
+    uint64_t simplifications;    /* level-0 simplification rounds */
+    uint64_t satisfied_clauses;  /* clauses deleted as satisfied at level 0 */
+    uint64_t shortened_clauses;  /* clauses that lost literals false at level 0 */
 } SolverStats;
 
 /* Solver over variables 1..nvars. `proof` may be NULL or disabled; it must
@@ -39,12 +45,60 @@ void solver_set_time_limit(Solver *s, double start, double limit);
 
 /* Returns SOLVER_SAT, SOLVER_UNSAT or SOLVER_UNKNOWN. An UNSAT answer ends
  * the proof with the empty clause; every learned clause is written to the
- * proof before it is used. */
+ * proof before it is used and every deleted or shortened clause gets its
+ * deletion line. SOLVER_UNKNOWN also when the proof reaches its byte limit. */
 int solver_solve(Solver *s);
 
 /* After SOLVER_SAT: 1 if variable v is true, -1 if false. */
 int solver_value(const Solver *s, uint32_t v);
 
 const SolverStats *solver_stats(const Solver *s);
+
+/* ---- restart policies (§3.3), public so that tests can drive them ---- */
+
+/* Term i >= 1 of the Luby sequence 1, 1, 2, 1, 1, 2, 4, ... */
+uint64_t solver_luby(uint64_t i);
+
+/* Exponential moving averages of the LBD of learned clauses, fast
+ * (alpha 1/32) and slow (alpha 1/4096), both started at 0 and read through
+ * the bias correction average / (1 - (1 - alpha)^t). */
+typedef struct LbdAverages {
+    double fast, slow;
+    double fast_weight, slow_weight; /* (1 - alpha)^t after t updates */
+    uint64_t since_restart;          /* conflicts since the last restart */
+} LbdAverages;
+
+void lbd_averages_init(LbdAverages *a);
+/* Records the LBD of one conflict. */
+void lbd_averages_update(LbdAverages *a, uint32_t lbd);
+/* Focused-mode restart test: at least 2 conflicts since the last restart and
+ * corrected fast > 1.25 * corrected slow. The caller sets since_restart to 0
+ * when it restarts. */
+int lbd_averages_restart(const LbdAverages *a);
+
+/* ---- test hooks: internal steps exposed for tests/test_search.c ---- */
+
+/* Adds a learned clause with the given LBD, not written to the proof (the
+ * caller vouches for it). n >= 2. */
+void solver_add_learnt(Solver *s, const uint32_t *lits, size_t n, uint32_t lbd);
+
+/* Opens a new decision level, assigns `lit` and propagates. Returns 1 on a
+ * conflict. Only for a solver that has no pending input units. */
+int solver_decide(Solver *s, uint32_t lit);
+
+/* One reduction step as the search runs it: level-0 simplification, deletion
+ * of half the unused local clauses, arena compaction. Keeps the current
+ * assignment and its reasons. */
+void solver_reduce(Solver *s);
+
+/* 1 if a live clause with exactly these literals (in any order) is stored,
+ * as a binary clause in the watch lists or in the arena. */
+int solver_has_clause(const Solver *s, const uint32_t *lits, size_t n);
+
+/* Structural self-check: every live arena clause is watched exactly once on
+ * each of its first two literals, no watch points to a deleted clause or
+ * inside one, and every reason is live, implies its literal and has all its
+ * other literals false. Returns 1 if all of that holds. */
+int solver_check(const Solver *s);
 
 #endif

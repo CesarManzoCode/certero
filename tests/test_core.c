@@ -432,7 +432,8 @@ static void test_solver_pigeonhole(void) {
     char *text = read_all(pf, &len);
     CHECK(len >= 2 && strcmp(text + len - 2, "0\n") == 0);
     CHECK(len == 2 || (len >= 3 && text[len - 3] == '\n'));
-    /* Every line is an addition ending in " 0" or the empty clause. */
+    /* Every line is an addition or a deletion ending in " 0", or the empty
+     * clause. Deletions come from the level-0 simplification. */
     int bad = 0;
     for (char *line = text; *line;) {
         char *nl = strchr(line, '\n');
@@ -441,7 +442,9 @@ static void test_solver_pigeonhole(void) {
             break;
         }
         size_t n = (size_t)(nl - line);
-        if (line[0] == 'd' || !(n == 1 || (n >= 3 && line[n - 2] == ' ' && line[n - 1] == '0')))
+        if (line[0] == 'd' && (n < 5 || line[1] != ' '))
+            bad = 1;
+        if (!(n == 1 || (n >= 3 && line[n - 2] == ' ' && line[n - 1] == '0')))
             bad = 1;
         line = nl + 1;
     }

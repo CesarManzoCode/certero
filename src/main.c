@@ -173,6 +173,11 @@ int main(int argc, char **argv) {
            (unsigned long long)st->decisions, (unsigned long long)st->propagations, (unsigned long long)st->restarts);
     printf("c learned %llu clauses, %llu literals, %llu removed by minimization\n", (unsigned long long)st->learned,
            (unsigned long long)st->learned_literals, (unsigned long long)st->minimized_literals);
+    printf("c mode switches %llu, reductions %llu deleting %llu clauses\n", (unsigned long long)st->mode_switches,
+           (unsigned long long)st->reductions, (unsigned long long)st->reduced_clauses);
+    printf("c level-0 simplifications %llu: %llu satisfied clauses deleted, %llu shortened\n",
+           (unsigned long long)st->simplifications, (unsigned long long)st->satisfied_clauses,
+           (unsigned long long)st->shortened_clauses);
     printf("c time %.3f s\n", wall_seconds() - start);
 
     if (result == SOLVER_SAT) {
