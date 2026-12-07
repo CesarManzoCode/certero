@@ -8,6 +8,14 @@ COMMANDS = {
     "fetch": ("bench.fetch", "cmd_fetch"),
     "tools": ("bench.build", "cmd_tools"),
     "refs": ("bench.build", "cmd_refs"),
+    "format": ("bench.certify", "cmd_format"),
+    "modelcheck-selftest": ("bench.certify", "cmd_modelcheck_selftest"),
+    "uf20": ("bench.certify", "cmd_uf20"),
+    "rnd50": ("bench.certify", "cmd_rnd50"),
+    "rnd100": ("bench.certify", "cmd_rnd100"),
+    "rnd250": ("bench.certify", "cmd_rnd250"),
+    "verified": ("bench.certify", "cmd_verified"),
+    "determinism": ("bench.certify", "cmd_determinism"),
 }
 
 
