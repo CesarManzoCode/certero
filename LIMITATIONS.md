@@ -14,6 +14,8 @@ Fuente única de lo que el proyecto no demuestra. Ningún otro archivo los repit
 
 - certero acepta a lo sumo 2^29 − 1 variables; una cabecera con más es error de lectura.
 - Las cláusulas largas viven en una arena de a lo sumo 2^31 − 1 palabras de 32 bits (8 GiB); una fórmula o un conjunto de aprendidas que no quepa ahí se trata como falta de memoria y responde `s UNKNOWN`.
+- El preprocesamiento tiene un presupuesto fijo de 3·10^8 pasos (visitas a literales y apariciones); en fórmulas grandes puede terminar antes de agotar la subsunción y la eliminación de variables, y la búsqueda sigue con lo simplificado hasta ese punto.
+- La subsunción es solo hacia atrás: cada cláusula nueva o fortalecida busca las que subsume, pero una cláusula ya procesada no vuelve a buscarse si otra se acorta después; puede quedar alguna cláusula subsumida.
 
 ## Certificados
 

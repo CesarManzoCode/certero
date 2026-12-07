@@ -6,6 +6,8 @@ Historial de cambios y decisiones de certero, en términos del producto. Formato
 
 ### Añadido
 
+- Preprocesamiento certificado, activo por omisión y desactivable con `--no-preprocess`: subsunción, autosubsunción y eliminación acotada de variables sobre listas de apariciones de la fórmula leída. Cada cláusula fortalecida y cada resolvente se escriben en la prueba antes de borrar sus antecedentes; si aparece la cláusula vacía la respuesta es UNSAT sin búsqueda. Las variables eliminadas no se deciden y el modelo impreso se completa con la pila de reconstrucción. El preprocesamiento respeta `--time-limit` y la salida `c` resume lo que hizo. Tests nuevos en `tests/test_simplify.c`.
+
 - Heurísticas finales de búsqueda: modos enfocado y estable alternados por fases de 1000·2^i conflictos; reinicios por medias móviles del LBD en modo enfocado y de Luby (unidad 1024) en modo estable, que reemplazan los reinicios provisionales; fase objetivo en modo estable; aprendidas en tres niveles por LBD con reducción periódica que nunca borra razones y compactación de la arena; simplificación en nivel 0 con sus líneas DRAT. `--proof-max-bytes` corta también en las líneas de borrado. La salida `c` informa cambios de modo, reducciones y simplificaciones. Tests nuevos en `tests/test_search.c`.
 
 - Primer solucionador CDCL (`build/certero`, versión 0.1.0): lectura DIMACS por tokens, prueba DRAT binaria o en texto, aprendizaje 1-UIP con minimización recursiva, EVSIDS, guardado de fase y reinicios de Luby. Opciones `--proof-format`, `--proof-max-bytes`, `--time-limit` y `--no-preprocess` (aceptada; el preprocesamiento llega después). `make check` compila y corre los tests en C.

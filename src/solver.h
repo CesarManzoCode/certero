@@ -39,6 +39,12 @@ void solver_free(Solver *s);
  * guarantees both). Must be called before solver_solve. */
 void solver_add_clause(Solver *s, const uint32_t *lits, size_t n);
 
+/* Marks v as eliminated by preprocessing (vault/CONTRACT.md §3.4): it occurs
+ * in no clause given to the solver and is never decided, so after SOLVER_SAT
+ * it is unassigned and solver_value reports it false until model_extend
+ * fixes it. */
+void solver_eliminate(Solver *s, uint32_t v);
+
 /* Wall-clock budget: give up with SOLVER_UNKNOWN once wall_seconds() passes
  * start + limit. Checked every 1024 conflicts. limit <= 0 means no limit. */
 void solver_set_time_limit(Solver *s, double start, double limit);

@@ -88,6 +88,7 @@ struct Solver {
     uint32_t *reason;  /* by variable */
     uint8_t *phase;    /* by variable: saved polarity, 1 positive */
     int8_t *target;    /* by variable: target polarity, 1 positive, -1 negative, 0 none yet */
+    uint8_t *eliminated; /* by variable: removed by preprocessing, never decided */
     uint32_t target_size; /* longest conflict-free trail since the last restart */
     uint32_t *trail;
     uint32_t trail_size, qhead;
@@ -169,6 +170,7 @@ Solver *solver_new(uint32_t nvars, Proof *proof) {
         s->reason[v] = REASON_NONE;
     s->phase = xcalloc(nv, sizeof *s->phase);
     s->target = xcalloc(nv, sizeof *s->target);
+    s->eliminated = xcalloc(nv, sizeof *s->eliminated);
     s->trail = xmalloc(nv * sizeof *s->trail);
     s->trail_lim = xmalloc((nv + 1) * sizeof *s->trail_lim);
     s->activity = xcalloc(nv, sizeof *s->activity);
@@ -198,6 +200,7 @@ void solver_free(Solver *s) {
     free(s->reason);
     free(s->phase);
     free(s->target);
+    free(s->eliminated);
     free(s->trail);
     free(s->trail_lim);
     free(s->activity);
@@ -221,6 +224,8 @@ void solver_set_time_limit(Solver *s, double start, double limit) {
 const SolverStats *solver_stats(const Solver *s) { return &s->stats; }
 
 int solver_value(const Solver *s, uint32_t v) { return s->vals[2 * v] > 0 ? 1 : -1; }
+
+void solver_eliminate(Solver *s, uint32_t v) { s->eliminated[v] = 1; }
 
 /* ---- clause storage ---- */
 
@@ -826,10 +831,12 @@ int lbd_averages_restart(const LbdAverages *a) {
 
 /* ---- search ---- */
 
+/* An eliminated variable leaves the heap at its first pop and, never being
+ * assigned, is never put back by backtrack(). */
 static uint32_t pick_branch(Solver *s) {
     while (!heap_empty(&s->heap)) {
         uint32_t v = heap_pop(&s->heap);
-        if (s->vals[2 * v] == 0) {
+        if (s->vals[2 * v] == 0 && !s->eliminated[v]) {
             int positive = s->phase[v];
             if (s->stable && s->target[v] != 0)
                 positive = s->target[v] > 0;

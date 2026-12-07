@@ -1,6 +1,47 @@
 #include "model.h"
 
+#include <stdlib.h>
 #include <string.h>
+
+#include "util.h"
+
+void extension_init(Extension *e) {
+    e->data = NULL;
+    e->size = 0;
+    e->cap = 0;
+}
+
+void extension_free(Extension *e) {
+    free(e->data);
+    extension_init(e);
+}
+
+void extension_push(Extension *e, uint32_t pivot, const uint32_t *lits, size_t n) {
+    if (n > UINT32_MAX)
+        out_of_memory();
+    e->data = xgrow(e->data, &e->cap, e->size + n + 1, sizeof *e->data);
+    e->data[e->size++] = pivot;
+    for (size_t k = 0; k < n; k++)
+        if (lits[k] != pivot)
+            e->data[e->size++] = lits[k];
+    e->data[e->size++] = (uint32_t)n;
+}
+
+static inline int lit_true(const int8_t *value, uint32_t lit) { return (value[lit >> 1] > 0) == !(lit & 1u); }
+
+void model_extend(const Extension *e, int8_t *value) {
+    size_t top = e->size;
+    while (top > 0) {
+        uint32_t n = e->data[top - 1];
+        const uint32_t *c = e->data + top - 1 - n;
+        int sat = 0;
+        for (uint32_t k = 0; k < n && !sat; k++)
+            sat = lit_true(value, c[k]);
+        if (!sat)
+            value[c[0] >> 1] = (c[0] & 1u) ? -1 : 1;
+        top -= (size_t)n + 1;
+    }
+}
 
 typedef struct Line {
     FILE *out;
