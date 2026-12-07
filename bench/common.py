@@ -79,8 +79,11 @@ def run_logged(argv, cwd, log):
     """Run a command, appending its stdout and stderr to the open file `log`. Return the exit code."""
     log.write(f"$ (cd {cwd} && {' '.join(argv)})\n")
     log.flush()
+    # PWD follows cwd as after a shell `cd`: Glucose's Makefile derives its root from $(PWD).
+    env = dict(os.environ, PWD=os.path.abspath(cwd))
     try:
-        return subprocess.run(argv, cwd=cwd, stdout=log, stderr=subprocess.STDOUT).returncode
+        return subprocess.run(argv, cwd=cwd, env=env, stdout=log,
+                              stderr=subprocess.STDOUT).returncode
     except OSError as e:
         log.write(f"cannot run {argv[0]}: {e}\n")
         return -1

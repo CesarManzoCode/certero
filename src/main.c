@@ -152,6 +152,16 @@ int main(int argc, char **argv) {
     printf("c variables %u, clauses %zu (dropped %llu tautologies, reduced %llu)\n", cnf.nvars, cnf.nclauses,
            (unsigned long long)cnf.tautologies, (unsigned long long)cnf.reduced);
 
+    /* An empty clause read from the input makes the answer UNSAT, but it is
+     * kept out of the search: some files (SATLIB's pret*.cnf) carry it beyond
+     * the clause count of their header, where drat-trim, which reads exactly
+     * that many clauses, does not see it. The rest of the formula is solved
+     * and its refutation is the proof; only if the rest is satisfiable does
+     * the proof end with the input's empty clause itself. */
+    int input_has_empty = cnf.has_empty;
+    if (input_has_empty)
+        printf("c input contains the empty clause\n");
+
     /* With preprocessing the search gets the simplified formula and the
      * variables it eliminated; the reconstruction stack completes the model. */
     uint32_t nvars = cnf.nvars;
@@ -162,7 +172,8 @@ int main(int argc, char **argv) {
     if (opt.preprocess) {
         Simplifier *sp = simplify_new(nvars, &proof);
         for (size_t i = 0; i < cnf.nclauses; i++)
-            simplify_add_clause(sp, cnf_clause(&cnf, i), cnf_clause_size(&cnf, i));
+            if (cnf_clause_size(&cnf, i) > 0)
+                simplify_add_clause(sp, cnf_clause(&cnf, i), cnf_clause_size(&cnf, i));
         cnf_free(&cnf);
         simplify_set_time_limit(sp, start, opt.time_limit);
         int status = simplify_run(sp);
@@ -191,13 +202,18 @@ int main(int argc, char **argv) {
     } else {
         s = solver_new(nvars, &proof);
         for (size_t i = 0; i < cnf.nclauses; i++)
-            solver_add_clause(s, cnf_clause(&cnf, i), cnf_clause_size(&cnf, i));
+            if (cnf_clause_size(&cnf, i) > 0)
+                solver_add_clause(s, cnf_clause(&cnf, i), cnf_clause_size(&cnf, i));
         cnf_free(&cnf);
     }
 
     if (s) {
         solver_set_time_limit(s, start, opt.time_limit);
         result = solver_solve(s);
+    }
+    if (input_has_empty && result == SOLVER_SAT) {
+        proof_add(&proof, NULL, 0);
+        result = proof_failed(&proof) ? SOLVER_UNKNOWN : SOLVER_UNSAT;
     }
     int proof_full = proof.full;
     if (proof_close(&proof) != 0) {

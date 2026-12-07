@@ -16,7 +16,7 @@ El código lo genera IA (Claude, de Anthropic); el proyecto lo declara así en s
 | Fase | Contenido | Estado |
 | --- | --- | --- |
 | K0 | Fundación: contrato, investigación con fuentes fijadas, plan | Terminada |
-| K1 | Solucionador certificado sobre SATLIB, diferencial contra Kissat y CaDiCaL, referencias compiladas | Pendiente |
+| K1 | Solucionador certificado sobre SATLIB, diferencial contra Kissat y CaDiCaL, referencias compiladas | Cerrada |
 | K2 | Rendimiento, medición del Main 2025 sin red, instancias inéditas | Pendiente |
 | K3 | Informe publicado y paquete de inscripción | Pendiente |
 
@@ -46,4 +46,26 @@ La respuesta sigue el formato de la SAT Competition y el código de salida es 10
 
 ## Resultados
 
-Todavía no hay resultados: la medición se ejecuta al cerrar K2 y se publica en K3.
+### K1: corrección certificada
+
+Veredictos del banco al cerrar K1 (2026-12-07), con certero 0.1.0. Cada uno lo imprime `python3 -m bench <subcomando>`; las corridas crudas quedan en `work/runs/`.
+
+| Subcomando | Conjunto | Veredicto |
+| --- | --- | --- |
+| `license` | `LICENSE` | `PASA licencia MIT` |
+| `refs` | MiniSat, Glucose, CaDiCaL y Kissat desde fuentes fijadas | `PASA referencias 4/4` |
+| `format` | uf20-91 | `PASA formato 1000/1000` |
+| `modelcheck-selftest` | 100 modelos correctos y 100 alterados | `PASA comprobador 100 aceptados 100 rechazados` |
+| `uf20` | uf20-91 | `PASA uf20 1000/1000` |
+| `rnd50` | uf50-218 y uuf50-218 (drat-trim) | `PASA 50 2000/2000` |
+| `rnd100` | uf100-430 y uuf100-430 | `PASA 100 2000/2000` |
+| `rnd250` | uf250-1065 y uuf250-1065 | `PASA 250 200/200` |
+| `dimacs` | 240 archivos DIMACS de SATLIB | `PASA dimacs incorrectas=0` |
+| `reject` | 20 pruebas LRAT alteradas | `PASA rechazo 20/20` |
+| `verified` | uuf50-218 con cake_lpr | `PASA verificado 1000/1000` |
+| `diff` | 1000 fórmulas 3-SAT contra Kissat y CaDiCaL | `PASA diferencial desacuerdos=0` |
+| `determinism` | dos corridas de uuf50-218 | `PASA determinismo 1000/1000` |
+
+`make check` pasa: 515 comprobaciones de los tests en C y 32 tests en Python.
+
+La medición de rendimiento frente a las referencias se ejecuta al cerrar K2 y se publica en K3.

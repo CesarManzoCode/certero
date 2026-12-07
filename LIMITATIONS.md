@@ -22,6 +22,14 @@ Fuente única de lo que el proyecto no demuestra. Ningún otro archivo los repit
 - Una UNSAT cuya verificación no termina dentro de su límite cuenta como no resuelta.
 - drat-trim y cake_lpr se usan como cajas negras en las revisiones fijadas; la garantía formal es la de cake_lpr, y solo se aplica en el conjunto uuf50-218.
 - El comprobador de modelos es propio del proyecto, aunque está escrito en otro lenguaje y no comparte código con el solucionador.
+- drat-trim lee de la CNF solo tantas cláusulas como declara la cabecera; certero lee el archivo completo (sección 2.1). Si un archivo trae más cláusulas que las declaradas, la prueba puede usar alguna que drat-trim no ve y ser rechazada. certero solo lo evita para la cláusula vacía (los `pret*.cnf`): no la usa en la búsqueda y refuta el resto; si el resto fuera satisfacible, la prueba termina con esa cláusula vacía y drat-trim la rechazaría.
+
+## Alcance de la verificación de K1
+
+- La corrección certificada de K1 se comprobó solo en SATLIB (3-SAT aleatorio de 20 a 250 variables y los 240 archivos DIMACS) y en las 1000 fórmulas 3-SAT aleatorias del diferencial (50 a 200 variables). No dice nada de instancias industriales ni de su rendimiento.
+- `PASA dimacs incorrectas=0` admite respuestas `UNKNOWN`: garantiza que ninguna respuesta del conjunto DIMACS contradice el anexo C y que todas están certificadas, no que certero resuelva los 240 archivos en 300 s.
+- El determinismo (mismas respuestas y mismo sha256 de la prueba) solo se comprobó en uuf50-218.
+- El diferencial compara con Kissat y CaDiCaL, no con una verdad independiente; lo que respalda cada respuesta de certero es su certificado.
 
 ## Instancias de SATLIB
 

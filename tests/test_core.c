@@ -256,6 +256,8 @@ static void check_model_lines(uint32_t nvars) {
     fclose(f);
 
     CHECK(len > 0 && text[len - 1] == '\n');
+    /* Checked before the scan below, which overwrites each '\n' with '\0'. */
+    CHECK(len >= 3 && memcmp(text + len - 3, " 0\n", 3) == 0);
     uint32_t next = 1;
     int saw_zero = 0, lines = 0, bad_line = 0, bad_token = 0, after_zero = 0;
     char *line = text;
@@ -299,7 +301,6 @@ static void check_model_lines(uint32_t nvars) {
     CHECK(saw_zero);
     CHECK(!after_zero);
     CHECK(next == nvars + 1);
-    CHECK(len >= 3 && memcmp(text + len - 3, " 0\n", 3) == 0);
     free(text);
     free(value);
 }

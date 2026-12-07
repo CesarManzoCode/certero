@@ -4,6 +4,10 @@ Historial de cambios y decisiones de certero, en términos del producto. Formato
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-07 (K1)
+
+Primera versión de certero: un solucionador CDCL cuyas respuestas se certifican fuera de él. Los modelos se comprueban con un comprobador independiente; las respuestas UNSAT, con su prueba DRAT, que verifica drat-trim y, en uuf50-218, también cake_lpr. Al cierre: uf20-91 1000/1000; uf50-218 y uuf50-218 2000/2000; uf100-430 y uuf100-430 2000/2000; uf250-1065 y uuf250-1065 200/200; ninguna respuesta incorrecta en los 240 archivos DIMACS; cake_lpr verifica 1000/1000 pruebas de uuf50-218 y rechaza 20/20 pruebas alteradas; ningún desacuerdo con Kissat y CaDiCaL en 1000 fórmulas aleatorias; pruebas idénticas en dos corridas de uuf50-218 (1000/1000); las cuatro referencias se compilan desde fuentes fijadas.
+
 ### Añadido
 
 - Solucionador certificado (K1): certero resuelve fórmulas DIMACS CNF con CDCL y preprocesamiento, y cada respuesta queda certificada fuera del solucionador: los modelos por un comprobador independiente y las respuestas UNSAT por su prueba DRAT, verificada con drat-trim y, en uuf50-218, también con cake_lpr. Una prueba LRAT alterada (se borra un lema citado por la cláusula vacía) debe ser rechazada por cake_lpr: subcomando `reject`.
@@ -27,3 +31,11 @@ Historial de cambios y decisiones de certero, en términos del producto. Formato
 - Primer solucionador CDCL (`build/certero`, versión 0.1.0): lectura DIMACS por tokens, prueba DRAT binaria o en texto, aprendizaje 1-UIP con minimización recursiva, EVSIDS, guardado de fase y reinicios de Luby. Opciones `--proof-format`, `--proof-max-bytes`, `--time-limit` y `--no-preprocess` (aceptada; el preprocesamiento llega después). `make check` compila y corre los tests en C.
 
 - Fundación del proyecto: contrato con las decisiones de diseño cerradas (solucionador CDCL en C11, pruebas DRAT binarias verificadas con drat-trim y con cake_lpr, comprobador de modelos independiente en Python), investigación con fuentes fijadas por commit y sha256, licencia MIT y CI que corre `make check`.
+
+### Corregido
+
+- Una cláusula vacía en la entrada ya no se usa en la búsqueda: certero refuta el resto de la fórmula y esa refutación es la prueba. Así las pruebas de los `pret*.cnf` de SATLIB, cuya línea `0` final cae fuera del número de cláusulas de la cabecera (lo único que lee drat-trim), son verificables. Si el resto es satisfacible, la respuesta sigue siendo UNSAT y la prueba termina con esa cláusula vacía. Test nuevo en `tests/test_cli.py`.
+
+- `refs` compila Glucose: el banco fija `PWD` al directorio de cada comando de compilación, como haría `cd`, porque el Makefile de Glucose obtiene su raíz de `$(PWD)`.
+
+- El test de `model_print` comprobaba el final `" 0\n"` después de reemplazar cada salto de línea por un terminador nulo; ahora lo comprueba antes.
