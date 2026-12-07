@@ -4,6 +4,14 @@ Historial de cambios y decisiones de certero, en términos del producto. Formato
 
 ## [Unreleased]
 
+### Añadido
+
+- Inprocesamiento certificado (K2, versión 0.2.0). Después de cada reducción, la vivificación recorre en orden de la arena las aprendidas de nivel núcleo y nivel 2 que aún no probó: asigna en nivel 1 la negación de sus literales uno a uno y propaga; si aparece un conflicto o un literal de la cláusula queda verdadero, la versión fortalecida (RUP) se añade a la prueba antes de borrar la original. Su presupuesto es el 10 % de las propagaciones de la búsqueda desde la vivificación anterior, y sus propagaciones se cuentan aparte. En modo estable, el rephasing alterna la mejor fase vista (la del trail más largo sin conflicto) y la fase original negativa; el rephasing j llega 1000·j conflictos de modo estable después del anterior. La salida `c` informa ambas técnicas.
+
+- Lectura de instancias grandes: la entrada se lee en bloques de 1 MiB; la cabecera reserva de entrada espacio para las cláusulas leídas (hasta 2^24 cláusulas); la arena del preprocesamiento y la del solucionador se reservan con el tamaño de la fórmula, y las listas de apariciones y de vigilancia empiezan con el promedio por literal y crecen geométricamente. Cada fase de cada ronda del preprocesamiento (subsunción, eliminación) tiene un tope de pasos de 10 por literal vivo más uno por variable (al menos 10^6), además del tope global; el recorrido que quita una aparición también se cobra a ese tope.
+
+- Tests nuevos en `tests/test_inprocess.c`: vivificación sobre una base hecha a mano (cláusulas fortalecidas y orden adición-borrado en la prueba), orden del rephasing, lectura de una CNF de 200 000 variables y 800 000 cláusulas, y 200 fórmulas 3-SAT aleatorias de 60 variables resueltas con y sin inprocesamiento, con modelos comprobados y pruebas revisadas por un comprobador RUP propio del test.
+
 ## [0.1.0] - 2026-12-07 (K1)
 
 Primera versión de certero: un solucionador CDCL cuyas respuestas se certifican fuera de él. Los modelos se comprueban con un comprobador independiente; las respuestas UNSAT, con su prueba DRAT, que verifica drat-trim y, en uuf50-218, también cake_lpr. Al cierre: uf20-91 1000/1000; uf50-218 y uuf50-218 2000/2000; uf100-430 y uuf100-430 2000/2000; uf250-1065 y uuf250-1065 200/200; ninguna respuesta incorrecta en los 240 archivos DIMACS; cake_lpr verifica 1000/1000 pruebas de uuf50-218 y rechaza 20/20 pruebas alteradas; ningún desacuerdo con Kissat y CaDiCaL en 1000 fórmulas aleatorias; pruebas idénticas en dos corridas de uuf50-218 (1000/1000); las cuatro referencias se compilan desde fuentes fijadas.

@@ -27,7 +27,25 @@ typedef struct SolverStats {
     uint64_t simplifications;    /* level-0 simplification rounds */
     uint64_t satisfied_clauses;  /* clauses deleted as satisfied at level 0 */
     uint64_t shortened_clauses;  /* clauses that lost literals false at level 0 */
+    uint64_t rephases;           /* stable-mode rephasings */
+    uint64_t vivify_rounds;      /* vivification rounds, one after each reduction */
+    uint64_t vivify_checked;     /* learned clauses tried by vivification */
+    uint64_t vivified;           /* learned clauses strengthened by vivification */
+    uint64_t vivified_literals;  /* literals removed by vivification */
+    uint64_t vivify_propagations; /* propagations made by vivification, not in `propagations` */
 } SolverStats;
+
+/* Schedule of the search and of the inprocessing (vault/CONTRACT.md §3.3 and
+ * §3.4). solver_new uses the values of solver_default_tuning; tests shorten
+ * them to reach the inprocessing on small formulas. */
+typedef struct SolverTuning {
+    int inprocess;          /* vivification and rephasing on (1) or off (0) */
+    uint32_t mode_first;    /* mode phase i lasts mode_first * 2^i conflicts */
+    uint32_t reduce_first;  /* reduction k comes reduce_first + reduce_step * k conflicts after the previous one */
+    uint32_t reduce_step;
+    uint32_t rephase_unit;  /* rephasing j comes rephase_unit * j stable-mode conflicts after the previous one */
+    uint32_t vivify_percent; /* vivification budget: this percent of the search propagations since the last round */
+} SolverTuning;
 
 /* Solver over variables 1..nvars. `proof` may be NULL or disabled; it must
  * outlive the solver. */
@@ -38,6 +56,15 @@ void solver_free(Solver *s);
  * no repeated literals and must not be a tautology (the DIMACS reader
  * guarantees both). Must be called before solver_solve. */
 void solver_add_clause(Solver *s, const uint32_t *lits, size_t n);
+
+/* Capacity hint from the size of the formula about to be added: reserves the
+ * arena and sets the initial capacity of every watch list to the average
+ * number of watches per literal; both still grow geometrically. Optional. */
+void solver_reserve(Solver *s, size_t nclauses, size_t nlits);
+
+void solver_default_tuning(SolverTuning *t);
+/* Must be called before solver_solve. */
+void solver_set_tuning(Solver *s, const SolverTuning *t);
 
 /* Marks v as eliminated by preprocessing (vault/CONTRACT.md §3.4): it occurs
  * in no clause given to the solver and is never decided, so after SOLVER_SAT
@@ -96,6 +123,30 @@ int solver_decide(Solver *s, uint32_t lit);
  * of half the unused local clauses, arena compaction. Keeps the current
  * assignment and its reasons. */
 void solver_reduce(Solver *s);
+
+/* Vivification round (§3.4) with an explicit budget of propagations, as the
+ * search runs it after a reduction: backtracks to level 0 and tries the core
+ * and mid-tier learned clauses not tried before, in arena order. Each
+ * strengthened clause is added to the proof before the original is deleted.
+ * Returns 1 if a unit it found is refuted at level 0 (the caller then ends
+ * the proof with the empty clause), 0 otherwise. */
+int solver_vivify(Solver *s, uint64_t budget);
+
+/* Rephasing (§3.4): backtracks to level 0 and resets the saved and target
+ * phases, alternating SOLVER_REPHASE_BEST (the polarities of the longest
+ * conflict-free trail seen, negative for the variables it did not assign)
+ * and SOLVER_REPHASE_ORIGINAL (every variable negative), best first.
+ * Returns which one it applied. */
+#define SOLVER_REPHASE_BEST 1
+#define SOLVER_REPHASE_ORIGINAL 2
+int solver_rephase(Solver *s);
+
+/* Records the current trail, fully propagated without conflict, as the best
+ * phase if it is longer than the best one so far. */
+void solver_record_best(Solver *s);
+
+/* Saved phase of v: 1 positive, -1 negative. */
+int solver_phase(const Solver *s, uint32_t v);
 
 /* 1 if a live clause with exactly these literals (in any order) is stored,
  * as a binary clause in the watch lists or in the arena. */

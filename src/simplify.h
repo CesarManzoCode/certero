@@ -26,6 +26,14 @@
  * being a count, not a clock, it keeps the run deterministic. */
 #define SIMPLIFY_STEP_LIMIT 300000000ull
 
+/* Work budget of each phase of a round (the subsumption, then the
+ * elimination): SIMPLIFY_PHASE_STEPS_PER_LIT steps per live literal at the
+ * start of the phase plus one per variable, and never less than
+ * SIMPLIFY_PHASE_MIN_STEPS. A phase that spends it ends early: the
+ * subsumption drops its queue, the elimination ends its round. */
+#define SIMPLIFY_PHASE_STEPS_PER_LIT 10u
+#define SIMPLIFY_PHASE_MIN_STEPS 1000000ull
+
 typedef struct SimplifyStats {
     uint64_t subsumed;           /* clauses deleted as subsumed */
     uint64_t strengthened;       /* literals removed by self-subsumption */
@@ -33,6 +41,7 @@ typedef struct SimplifyStats {
     uint64_t eliminated_clauses; /* clauses removed with eliminated variables */
     uint64_t resolvents;         /* resolvents added in their place */
     uint64_t rounds;             /* elimination rounds */
+    uint64_t phase_limits;       /* phases ended by their own budget */
     int step_limit;              /* the work budget ran out */
 } SimplifyStats;
 
@@ -42,6 +51,11 @@ typedef struct Simplifier Simplifier;
  * must outlive the simplifier. */
 Simplifier *simplify_new(uint32_t nvars, Proof *proof);
 void simplify_free(Simplifier *sp);
+
+/* Capacity hint from the size of the formula about to be added: reserves
+ * the clause arena and sets the initial capacity of the occurrence lists to
+ * the average number of occurrences per literal. Optional. */
+void simplify_reserve(Simplifier *sp, size_t nclauses, size_t nlits);
 
 /* Adds an input clause (literals 2*v + sign, no repeated literal, not a
  * tautology, as the DIMACS reader leaves them). An empty clause makes the

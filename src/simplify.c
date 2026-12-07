@@ -54,6 +54,10 @@ struct Simplifier {
     Extension ext;
 
     uint64_t steps, next_check;
+    uint64_t phase_end; /* the current phase stops past this step count */
+    int phase_over;     /* the current phase spent its budget */
+    uint64_t live_lits; /* literals of the live clauses */
+    size_t occ_init;    /* first capacity of an occurrence list */
     double start_time, time_limit;
     SimplifyStats stats;
 };
@@ -77,6 +81,7 @@ Simplifier *simplify_new(uint32_t nvars, Proof *proof) {
     sp->nvars = nvars;
     sp->proof = proof;
     sp->status = SIMPLIFY_DONE;
+    sp->phase_end = UINT64_MAX;
     sp->occs = xcalloc(nl, sizeof *sp->occs);
     sp->count = xcalloc(nl, sizeof *sp->count);
     sp->mark = xcalloc(nl, sizeof *sp->mark);
@@ -103,6 +108,14 @@ void simplify_free(Simplifier *sp) {
     free(sp->vars);
     extension_free(&sp->ext);
     free(sp);
+}
+
+void simplify_reserve(Simplifier *sp, size_t nclauses, size_t nlits) {
+    if (nclauses < ARENA_LIMIT / CLAUSE_HEADER && nlits < ARENA_LIMIT - CLAUSE_HEADER * nclauses)
+        sp->arena = xgrow(sp->arena, &sp->arena_cap, nlits + CLAUSE_HEADER * nclauses, sizeof *sp->arena);
+    sp->slots = xgrow(sp->slots, &sp->slots_cap, nclauses, sizeof *sp->slots);
+    size_t avg = sp->nvars ? nlits / (2 * (size_t)sp->nvars) + 1 : 1;
+    sp->occ_init = avg > 1024 ? 1024 : avg;
 }
 
 void simplify_set_time_limit(Simplifier *sp, double start, double limit) {
@@ -135,7 +148,8 @@ const SimplifyStats *simplify_stats(const Simplifier *sp) { return &sp->stats; }
 
 /* Charges `work` steps. Returns 1 once preprocessing must stop: the work
  * budget ran out (status unchanged), or the time limit passed or the proof
- * can no longer be completed (status SIMPLIFY_UNKNOWN). */
+ * can no longer be completed (status SIMPLIFY_UNKNOWN); or once the current
+ * phase must stop, its budget spent (phase_over). */
 static int tick(Simplifier *sp, uint64_t work) {
     if (sp->stopped)
         return 1;
@@ -153,7 +167,28 @@ static int tick(Simplifier *sp, uint64_t work) {
             return 1;
         }
     }
+    if (sp->steps > sp->phase_end) {
+        if (!sp->phase_over)
+            sp->stats.phase_limits++;
+        sp->phase_over = 1;
+        return 1;
+    }
     return 0;
+}
+
+/* Opens a phase with the budget described in simplify.h. */
+static void start_phase(Simplifier *sp) {
+    uint64_t budget = SIMPLIFY_PHASE_STEPS_PER_LIT * sp->live_lits + sp->nvars;
+    if (budget < SIMPLIFY_PHASE_MIN_STEPS)
+        budget = SIMPLIFY_PHASE_MIN_STEPS;
+    sp->phase_end = sp->steps + budget;
+    sp->phase_over = 0;
+}
+
+/* Outside simplify_run (the test hooks) no phase budget applies. */
+static void end_phase(Simplifier *sp) {
+    sp->phase_end = UINT64_MAX;
+    sp->phase_over = 0;
 }
 
 /* Writes the empty clause, which ends the proof, and stops. */
@@ -173,13 +208,17 @@ static void enqueue(Simplifier *sp, uint32_t cref) {
 static void occ_push(Simplifier *sp, uint32_t lit, uint32_t cref) {
     OccList *ol = &sp->occs[lit];
     if (ol->size == ol->cap)
-        ol->data = xgrow(ol->data, &ol->cap, ol->size + 1, sizeof *ol->data);
+        ol->data = xgrow(ol->data, &ol->cap, ol->size + 1 > sp->occ_init ? ol->size + 1 : sp->occ_init,
+                         sizeof *ol->data);
     ol->data[ol->size++] = cref;
 }
 
-/* Removes `cref` from the list of `lit`, keeping the order of the rest. */
+/* Removes `cref` from the list of `lit`, keeping the order of the rest. The
+ * scan is charged to the work budget, so that strengthening many clauses on
+ * a frequent literal cannot turn quadratic past it. */
 static void occ_remove(Simplifier *sp, uint32_t lit, uint32_t cref) {
     OccList *ol = &sp->occs[lit];
+    sp->steps += ol->size;
     for (size_t i = 0; i < ol->size; i++) {
         if (ol->data[i] == cref) {
             memmove(ol->data + i, ol->data + i + 1, (ol->size - i - 1) * sizeof *ol->data);
@@ -224,6 +263,7 @@ static uint32_t clause_new(Simplifier *sp, const uint32_t *lits, size_t n) {
         occ_push(sp, lits[k], cref);
         sp->count[lits[k]]++;
     }
+    sp->live_lits += n;
     enqueue(sp, cref);
     return cref;
 }
@@ -235,6 +275,7 @@ static void clause_delete(Simplifier *sp, uint32_t cref) {
     proof_delete(sp->proof, c, n);
     for (uint32_t k = 0; k < n; k++)
         sp->count[c[k]]--;
+    sp->live_lits -= n;
     sp->arena[cref + 1] |= FLAG_DELETED;
 }
 
@@ -259,6 +300,7 @@ static void strengthen(Simplifier *sp, uint32_t cref, uint32_t lit) {
     sp->arena[cref] = m;
     sp->arena[cref + 2] = signature(c, m);
     sp->count[lit]--;
+    sp->live_lits--;
     occ_remove(sp, lit, cref);
     sp->stats.strengthened++;
     enqueue(sp, cref);
@@ -338,11 +380,17 @@ static void backward(Simplifier *sp, uint32_t cref) {
 }
 
 int simplify_subsume(Simplifier *sp) {
-    while (sp->status == SIMPLIFY_DONE && !sp->stopped && sp->qhead < sp->qsize) {
+    while (sp->status == SIMPLIFY_DONE && !sp->stopped && !sp->phase_over && sp->qhead < sp->qsize) {
         uint32_t cref = sp->queue[sp->qhead++];
         sp->arena[cref + 1] &= ~FLAG_QUEUED;
         if (!is_deleted(sp, cref))
             backward(sp, cref);
+    }
+    if (sp->phase_over) {
+        /* Out of budget: the clauses still queued are not checked. */
+        for (size_t i = sp->qhead; i < sp->qsize; i++)
+            sp->arena[sp->queue[i] + 1] &= ~FLAG_QUEUED;
+        sp->qhead = sp->qsize;
     }
     if (sp->qhead == sp->qsize)
         sp->qhead = sp->qsize = 0;
@@ -417,7 +465,7 @@ static long resolve_all(Simplifier *sp, uint32_t pos, size_t np, size_t nn, size
 
 int simplify_eliminate(Simplifier *sp, uint32_t v) {
     uint32_t pos = 2 * v, neg = pos + 1;
-    if (sp->status != SIMPLIFY_DONE || sp->stopped || sp->eliminated[v])
+    if (sp->status != SIMPLIFY_DONE || sp->stopped || sp->phase_over || sp->eliminated[v])
         return 0;
     if (sp->count[pos] > SIMPLIFY_MAX_OCCS || sp->count[neg] > SIMPLIFY_MAX_OCCS || sp->count[pos] + sp->count[neg] == 0)
         return 0;
@@ -476,7 +524,7 @@ static uint64_t eliminate_round(Simplifier *sp) {
     if (m > 1)
         qsort(sp->vars, m, sizeof *sp->vars, candidate_order);
     uint64_t done = 0;
-    for (size_t i = 0; i < m && sp->status == SIMPLIFY_DONE && !sp->stopped; i++)
+    for (size_t i = 0; i < m && sp->status == SIMPLIFY_DONE && !sp->stopped && !sp->phase_over; i++)
         done += (uint64_t)simplify_eliminate(sp, sp->vars[i].var);
     sp->stats.rounds++;
     return done;
@@ -484,12 +532,15 @@ static uint64_t eliminate_round(Simplifier *sp) {
 
 int simplify_run(Simplifier *sp) {
     while (sp->status == SIMPLIFY_DONE && !sp->stopped) {
+        start_phase(sp);
         simplify_subsume(sp);
         if (sp->status != SIMPLIFY_DONE || sp->stopped)
             break;
+        start_phase(sp);
         if (eliminate_round(sp) == 0)
             break;
     }
+    end_phase(sp);
     if (sp->status == SIMPLIFY_DONE && proof_failed(sp->proof))
         sp->status = SIMPLIFY_UNKNOWN;
     return sp->status;

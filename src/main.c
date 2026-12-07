@@ -171,6 +171,7 @@ int main(int argc, char **argv) {
     int result = SOLVER_UNKNOWN;
     if (opt.preprocess) {
         Simplifier *sp = simplify_new(nvars, &proof);
+        simplify_reserve(sp, cnf.nclauses, cnf.start[cnf.nclauses]);
         for (size_t i = 0; i < cnf.nclauses; i++)
             if (cnf_clause_size(&cnf, i) > 0)
                 simplify_add_clause(sp, cnf_clause(&cnf, i), cnf_clause_size(&cnf, i));
@@ -179,12 +180,22 @@ int main(int argc, char **argv) {
         int status = simplify_run(sp);
         const SimplifyStats *ps = simplify_stats(sp);
         printf("c preprocessing: %llu subsumed, %llu strengthened, %llu variables eliminated "
-               "(%llu clauses replaced by %llu resolvents)%s\n",
+               "(%llu clauses replaced by %llu resolvents), %llu phases cut by their budget%s\n",
                (unsigned long long)ps->subsumed, (unsigned long long)ps->strengthened,
                (unsigned long long)ps->eliminated_vars, (unsigned long long)ps->eliminated_clauses,
-               (unsigned long long)ps->resolvents, ps->step_limit ? ", step limit reached" : "");
+               (unsigned long long)ps->resolvents, (unsigned long long)ps->phase_limits,
+               ps->step_limit ? ", step limit reached" : "");
         if (status == SIMPLIFY_DONE) {
             s = solver_new(nvars, &proof);
+            size_t live = 0, live_lits = 0;
+            for (size_t i = 0; i < simplify_slots(sp); i++) {
+                size_t n;
+                if (simplify_clause(sp, i, &n)) {
+                    live++;
+                    live_lits += n;
+                }
+            }
+            solver_reserve(s, live, live_lits);
             for (size_t i = 0; i < simplify_slots(sp); i++) {
                 size_t n;
                 const uint32_t *c = simplify_clause(sp, i, &n);
@@ -201,6 +212,7 @@ int main(int argc, char **argv) {
         simplify_free(sp);
     } else {
         s = solver_new(nvars, &proof);
+        solver_reserve(s, cnf.nclauses, cnf.start[cnf.nclauses]);
         for (size_t i = 0; i < cnf.nclauses; i++)
             if (cnf_clause_size(&cnf, i) > 0)
                 solver_add_clause(s, cnf_clause(&cnf, i), cnf_clause_size(&cnf, i));
@@ -238,6 +250,12 @@ int main(int argc, char **argv) {
         printf("c level-0 simplifications %llu: %llu satisfied clauses deleted, %llu shortened\n",
                (unsigned long long)st->simplifications, (unsigned long long)st->satisfied_clauses,
                (unsigned long long)st->shortened_clauses);
+        printf("c vivification %llu rounds: %llu clauses tried, %llu strengthened, %llu literals removed, "
+               "%llu propagations\n",
+               (unsigned long long)st->vivify_rounds, (unsigned long long)st->vivify_checked,
+               (unsigned long long)st->vivified, (unsigned long long)st->vivified_literals,
+               (unsigned long long)st->vivify_propagations);
+        printf("c rephasings %llu\n", (unsigned long long)st->rephases);
     }
     printf("c time %.3f s\n", wall_seconds() - start);
 

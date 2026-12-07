@@ -6,7 +6,14 @@
 
 #include "util.h"
 
-#define READ_CHUNK (1u << 16)
+/* Input is read in blocks of 1 MiB. */
+#define READ_CHUNK (1u << 20)
+
+/* The header reserves room for at most this many clauses (and three
+ * literals per clause) up front; a wrong or huge header costs no more than
+ * that, and the arrays still grow geometrically past it. */
+#define RESERVE_MAX_CLAUSES ((uint64_t)1 << 24)
+#define RESERVE_LITS_PER_CLAUSE 3u
 
 typedef struct Reader {
     FILE *file;
@@ -157,6 +164,9 @@ static int read_header(Parser *ps) {
     ps->cnf->nvars = (uint32_t)v;
     ps->cnf->header_clauses = cl;
     ps->mark = xcalloc(2 * (size_t)v + 2, 1);
+    size_t hint = (size_t)(cl < RESERVE_MAX_CLAUSES ? cl : RESERVE_MAX_CLAUSES);
+    ps->cnf->start = xgrow(ps->cnf->start, &ps->start_cap, hint + 1, sizeof *ps->cnf->start);
+    ps->cnf->lits = xgrow(ps->cnf->lits, &ps->lits_cap, RESERVE_LITS_PER_CLAUSE * hint, sizeof *ps->cnf->lits);
     return 0;
 }
 

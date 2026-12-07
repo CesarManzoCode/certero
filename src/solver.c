@@ -26,7 +26,8 @@
 #define FLAG_USED 4u /* took part in a conflict since the last reduction */
 #define TIER_SHIFT 3u
 #define TIER_MASK (3u << TIER_SHIFT)
-#define LBD_SHIFT 5u
+#define FLAG_VIVIFIED 32u /* already tried by vivification */
+#define LBD_SHIFT 6u
 #define LBD_MAX ((1u << (32 - LBD_SHIFT)) - 1)
 #define ARENA_LIMIT 0x7fffffffu /* offsets must stay clear of the binary tag */
 
@@ -42,6 +43,8 @@
 #define REDUCE_FIRST 2000u /* reduction k comes REDUCE_FIRST + REDUCE_STEP * k conflicts after the previous one */
 #define REDUCE_STEP 300u
 #define MODE_FIRST_PHASE 1000u /* mode phase i lasts MODE_FIRST_PHASE * 2^i conflicts */
+#define REPHASE_UNIT 1000u /* rephasing j comes REPHASE_UNIT * j stable conflicts after the previous one */
+#define VIVIFY_PERCENT 10u /* vivification budget, percent of the search propagations since the last round */
 #define LUBY_UNIT 1024u
 #define EMA_FAST_ALPHA (1.0 / 32.0)
 #define EMA_SLOW_ALPHA (1.0 / 4096.0)
@@ -82,12 +85,15 @@ struct Solver {
     uint32_t *arena;
     size_t arena_size, arena_cap;
     WatchList *watches; /* by literal: clauses to visit when that literal becomes false */
+    size_t watch_init;  /* first capacity of a watch list */
 
     int8_t *vals;      /* by literal: 1 true, -1 false, 0 unassigned */
     uint32_t *level;   /* by variable */
     uint32_t *reason;  /* by variable */
     uint8_t *phase;    /* by variable: saved polarity, 1 positive */
     int8_t *target;    /* by variable: target polarity, 1 positive, -1 negative, 0 none yet */
+    int8_t *best;      /* by variable: polarity on the longest conflict-free trail, 0 none */
+    uint32_t best_size;   /* length of that trail */
     uint8_t *eliminated; /* by variable: removed by preprocessing, never decided */
     uint32_t target_size; /* longest conflict-free trail since the last restart */
     uint32_t *trail;
@@ -122,6 +128,10 @@ struct Solver {
     uint64_t luby_index;       /* next term of the Luby sequence in stable mode */
     LbdAverages lbd_avg;
     uint64_t next_reduce;      /* conflict count of the next reduction */
+    uint64_t stable_conflicts; /* conflicts in stable mode */
+    uint64_t next_rephase;     /* stable_conflicts value of the next rephasing */
+    uint64_t vivify_base;      /* search propagations at the end of the last vivification */
+    SolverTuning tune;
     uint32_t simp_trail;       /* level-0 trail prefix already simplified */
     uint32_t *tmp;
     size_t tmp_cap;
@@ -143,7 +153,8 @@ static inline uint32_t tier_of_lbd(uint32_t lbd) {
 }
 
 static inline uint32_t learnt_flags(uint32_t base, uint32_t tier, uint32_t lbd) {
-    return (base & (FLAG_LEARNT | FLAG_DELETED | FLAG_USED)) | (tier << TIER_SHIFT) | (lbd << LBD_SHIFT);
+    uint32_t kept = FLAG_LEARNT | FLAG_DELETED | FLAG_USED | FLAG_VIVIFIED;
+    return (base & kept) | (tier << TIER_SHIFT) | (lbd << LBD_SHIFT);
 }
 
 /* True if the clause at `cref` is the reason of its first literal, which is
@@ -170,6 +181,7 @@ Solver *solver_new(uint32_t nvars, Proof *proof) {
         s->reason[v] = REASON_NONE;
     s->phase = xcalloc(nv, sizeof *s->phase);
     s->target = xcalloc(nv, sizeof *s->target);
+    s->best = xcalloc(nv, sizeof *s->best);
     s->eliminated = xcalloc(nv, sizeof *s->eliminated);
     s->trail = xmalloc(nv * sizeof *s->trail);
     s->trail_lim = xmalloc((nv + 1) * sizeof *s->trail_lim);
@@ -181,11 +193,41 @@ Solver *solver_new(uint32_t nvars, Proof *proof) {
     s->mark = xcalloc(nv, sizeof *s->mark);
     s->level_stamp = xcalloc(nv + 1, sizeof *s->level_stamp);
     s->conflict_cref = WATCH_BINARY;
-    s->next_mode_switch = MODE_FIRST_PHASE;
     s->luby_index = 1;
     lbd_averages_init(&s->lbd_avg);
-    s->next_reduce = REDUCE_FIRST;
+    SolverTuning t;
+    solver_default_tuning(&t);
+    solver_set_tuning(s, &t);
     return s;
+}
+
+void solver_default_tuning(SolverTuning *t) {
+    t->inprocess = 1;
+    t->mode_first = MODE_FIRST_PHASE;
+    t->reduce_first = REDUCE_FIRST;
+    t->reduce_step = REDUCE_STEP;
+    t->rephase_unit = REPHASE_UNIT;
+    t->vivify_percent = VIVIFY_PERCENT;
+}
+
+void solver_set_tuning(Solver *s, const SolverTuning *t) {
+    s->tune = *t;
+    if (s->tune.mode_first == 0)
+        s->tune.mode_first = 1;
+    if (s->tune.rephase_unit == 0)
+        s->tune.rephase_unit = 1;
+    s->next_mode_switch = s->tune.mode_first;
+    s->next_reduce = s->tune.reduce_first;
+    s->next_rephase = s->tune.rephase_unit;
+}
+
+void solver_reserve(Solver *s, size_t nclauses, size_t nlits) {
+    /* A formula past the arena limit is left to arena_add, which reports it. */
+    if (nclauses < ARENA_LIMIT / CLAUSE_HEADER && nlits < ARENA_LIMIT - CLAUSE_HEADER * nclauses)
+        s->arena = xgrow(s->arena, &s->arena_cap, nlits + CLAUSE_HEADER * nclauses, sizeof *s->arena);
+    /* Two watches per clause over 2 * nvars literals. */
+    size_t avg = s->nvars ? (nclauses + s->nvars - 1) / s->nvars : 1;
+    s->watch_init = avg < 4 ? 4 : avg > 1024 ? 1024 : avg;
 }
 
 void solver_free(Solver *s) {
@@ -200,6 +242,7 @@ void solver_free(Solver *s) {
     free(s->reason);
     free(s->phase);
     free(s->target);
+    free(s->best);
     free(s->eliminated);
     free(s->trail);
     free(s->trail_lim);
@@ -232,7 +275,8 @@ void solver_eliminate(Solver *s, uint32_t v) { s->eliminated[v] = 1; }
 static inline void watch_push(Solver *s, uint32_t lit, uint32_t blocker, uint32_t cref) {
     WatchList *wl = &s->watches[lit];
     if (wl->size == wl->cap)
-        wl->data = xgrow(wl->data, &wl->cap, wl->size + 1, sizeof *wl->data);
+        wl->data = xgrow(wl->data, &wl->cap, wl->size + 1 > s->watch_init ? wl->size + 1 : s->watch_init,
+                         sizeof *wl->data);
     wl->data[wl->size].blocker = blocker;
     wl->data[wl->size].cref = cref;
     wl->size++;
@@ -291,7 +335,9 @@ static inline void assign(Solver *s, uint32_t lit, uint32_t reason) {
     s->trail[s->trail_size++] = lit;
 }
 
-static void backtrack(Solver *s, uint32_t level) {
+/* Undoes the levels above `level`; the search saves the phases of what it
+ * undoes, vivification (whose assignments are not search choices) does not. */
+static void undo_levels(Solver *s, uint32_t level, int save_phase) {
     if (s->decision_level <= level)
         return;
     uint32_t keep = s->trail_lim[level + 1];
@@ -300,13 +346,16 @@ static void backtrack(Solver *s, uint32_t level) {
         s->vals[lit] = 0;
         s->vals[lit ^ 1u] = 0;
         s->reason[v] = REASON_NONE;
-        s->phase[v] = (uint8_t)!(lit & 1u);
+        if (save_phase)
+            s->phase[v] = (uint8_t)!(lit & 1u);
         heap_insert(&s->heap, v);
     }
     s->trail_size = keep;
     s->qhead = keep;
     s->decision_level = level;
 }
+
+static void backtrack(Solver *s, uint32_t level) { undo_levels(s, level, 1); }
 
 /* Unit propagation over the trail. Returns 1 on conflict, recorded in
  * conflict_cref / conflict_bin. */
@@ -791,6 +840,140 @@ void solver_reduce(Solver *s) {
     collect(s);
 }
 
+/* ---- vivification ---- */
+
+/* Removes the watch of the arena clause `cref` from the list of `lit`. */
+static void unwatch(Solver *s, uint32_t lit, uint32_t cref) {
+    WatchList *wl = &s->watches[lit];
+    for (size_t i = 0; i < wl->size; i++) {
+        if (wl->data[i].cref == cref) {
+            memmove(wl->data + i, wl->data + i + 1, (wl->size - i - 1) * sizeof *wl->data);
+            wl->size--;
+            return;
+        }
+    }
+}
+
+/* Assigns the negation of `lit` on the current level and propagates.
+ * Returns 1 on conflict. */
+static int propagate_negation(Solver *s, uint32_t lit) {
+    assign(s, lit ^ 1u, REASON_NONE);
+    return propagate(s);
+}
+
+/* Vivifies the learned clause C at `cref`, at level 0 with nothing pending.
+ * On level 1 it assigns the negations of the literals of C one by one, in
+ * their order, and propagates. Let D be the literals whose negation was
+ * assigned; a literal of C already false is skipped. The walk stops
+ *   - at a conflict: falsifying D propagates to a conflict, so D is RUP;
+ *   - when a literal l of C is true: falsifying D and l propagates l again
+ *     and conflicts, so D + l is RUP.
+ * Both arguments hold in the formula of the proof, C included, which is
+ * still there when the result is added. If the result is shorter than C it
+ * is added to the proof, C is deleted and detached, and the result takes its
+ * place: a unit is asserted at level 0 and propagated, a binary clause goes
+ * to the watch lists, a longer one to the end of the arena with the tier,
+ * usage and LBD (at most its size) of C. Returns -1 if that unit
+ * propagation conflicts, 1 if C was strengthened, 0 otherwise. */
+static int vivify_clause(Solver *s, uint32_t cref) {
+    uint32_t n = clause_size(s, cref);
+    const uint32_t *c = clause_lits(s, cref);
+    for (uint32_t k = 0; k < n; k++)
+        if (fixed(s, c[k]))
+            return 0; /* simplify() takes care of it */
+    /* Propagation reorders C in place: walk a copy. */
+    s->tmp = xgrow(s->tmp, &s->tmp_cap, n, sizeof *s->tmp);
+    uint32_t *lits = s->tmp;
+    memcpy(lits, c, n * sizeof *lits);
+
+    s->learnt_size = 0;
+    s->decision_level = 1;
+    s->trail_lim[1] = s->trail_size;
+    int found = 0; /* the walk stopped at a conflict or at a true literal */
+    for (uint32_t k = 0; k < n && !found; k++) {
+        uint32_t lit = lits[k];
+        if (s->vals[lit] < 0)
+            continue;
+        learnt_push(s, lit);
+        if (s->vals[lit] > 0 || propagate_negation(s, lit)) {
+            found = 1;
+            break;
+        }
+        for (uint32_t j = k + 1; j < n && !found; j++) {
+            if (s->vals[lits[j]] > 0) {
+                learnt_push(s, lits[j]);
+                found = 1;
+            }
+        }
+    }
+    undo_levels(s, 0, 0);
+    size_t m = s->learnt_size;
+    /* Without a stop all of C would be false with no conflict, which the
+     * watches rule out; nothing is claimed then. */
+    if (!found || m >= n)
+        return 0;
+
+    s->stats.vivified++;
+    s->stats.vivified_literals += n - m;
+    proof_add(s->proof, s->learnt, m);
+    c = clause_lits(s, cref);
+    proof_delete(s->proof, c, n);
+    unwatch(s, c[0], cref);
+    unwatch(s, c[1], cref);
+    uint32_t f = s->arena[cref + 1], used = s->arena[cref + 2];
+    s->arena[cref + 1] = f | FLAG_DELETED;
+    if (m == 1) {
+        assign(s, s->learnt[0], REASON_NONE);
+        return propagate(s) ? -1 : 1;
+    }
+    if (m == 2) {
+        watch_binary(s, s->learnt[0], s->learnt[1]);
+        return 1;
+    }
+    uint32_t lbd = flags_lbd(f) < m ? flags_lbd(f) : (uint32_t)m;
+    uint32_t nc = arena_add(s, s->learnt, m, 1, lbd);
+    s->arena[nc + 1] |= (f & FLAG_USED) | FLAG_VIVIFIED;
+    s->arena[nc + 2] = used;
+    attach_long(s, nc);
+    return 1;
+}
+
+/* One vivification round over the core and mid-tier learned clauses not
+ * tried before, in arena order, until `budget` propagations are spent. It
+ * stops early when a strengthened clause is a unit: the new level-0
+ * literals go through the level-0 simplification first. Its propagations
+ * are moved from `propagations` to `vivify_propagations`, so that the next
+ * budget counts only the search. Returns 1 if the formula is refuted. */
+static int vivify(Solver *s, uint64_t budget) {
+    backtrack(s, 0);
+    s->stats.vivify_rounds++;
+    uint64_t start = s->stats.propagations;
+    size_t end = s->arena_size; /* strengthened clauses appended past it are not revisited */
+    int refuted = 0;
+    for (size_t cref = 0; cref < end; cref += CLAUSE_HEADER + s->arena[cref]) {
+        if (s->stats.propagations - start >= budget)
+            break;
+        uint32_t f = s->arena[cref + 1];
+        if (!(f & FLAG_LEARNT) || (f & (FLAG_DELETED | FLAG_VIVIFIED)) || flags_tier(f) == TIER_LOCAL)
+            continue;
+        s->arena[cref + 1] = f | FLAG_VIVIFIED;
+        s->stats.vivify_checked++;
+        uint32_t before = s->trail_size;
+        int r = vivify_clause(s, (uint32_t)cref);
+        if (r < 0) {
+            refuted = 1;
+            break;
+        }
+        if (s->trail_size > before || proof_failed(s->proof))
+            break;
+    }
+    uint64_t used = s->stats.propagations - start;
+    s->stats.propagations = start;
+    s->stats.vivify_propagations += used;
+    s->vivify_base = s->stats.propagations;
+    return refuted;
+}
+
 /* ---- restart policies ---- */
 
 uint64_t solver_luby(uint64_t i) {
@@ -860,6 +1043,36 @@ static void update_target(Solver *s) {
     s->target_size = n;
 }
 
+/* At a conflict, n is the length of the trail before the last decision,
+ * fully propagated without conflict; the best phase keeps the polarities of
+ * the longest such trail seen in the whole run. */
+static void update_best(Solver *s, uint32_t n) {
+    if (n <= s->best_size)
+        return;
+    for (uint32_t i = 0; i < n; i++) {
+        uint32_t lit = s->trail[i];
+        s->best[lit >> 1] = (lit & 1u) ? -1 : 1;
+    }
+    s->best_size = n;
+}
+
+/* Rephasing number j (j = 0, 1, ...) applies the best phase if j is even and
+ * the original negative phase if j is odd, to the saved phase and to the
+ * target phase, after a backtrack to level 0 so that phase saving does not
+ * overwrite it. */
+static int rephase(Solver *s) {
+    backtrack(s, 0);
+    int kind = s->stats.rephases % 2 == 0 ? SOLVER_REPHASE_BEST : SOLVER_REPHASE_ORIGINAL;
+    for (uint32_t v = 1; v <= s->nvars; v++) {
+        int positive = kind == SOLVER_REPHASE_BEST && s->best[v] > 0;
+        s->phase[v] = (uint8_t)positive;
+        s->target[v] = positive ? 1 : -1;
+    }
+    s->target_size = 0;
+    s->stats.rephases++;
+    return kind;
+}
+
 static void restart(Solver *s) {
     backtrack(s, 0);
     s->stats.restarts++;
@@ -876,12 +1089,12 @@ static int restart_due(const Solver *s) {
 static uint64_t add_saturating(uint64_t a, uint64_t b) { return b > UINT64_MAX - a ? UINT64_MAX : a + b; }
 
 /* Ends the current mode phase: the other mode starts with a restart and
- * phase i + 1 lasts MODE_FIRST_PHASE * 2^(i + 1) conflicts, counted from the
+ * phase i + 1 lasts mode_first * 2^(i + 1) conflicts, counted from the
  * scheduled end of phase i. */
 static void switch_mode(Solver *s) {
     s->stable = !s->stable;
     s->mode_phase++;
-    uint64_t length = s->mode_phase < 40 ? (uint64_t)MODE_FIRST_PHASE << s->mode_phase : UINT64_MAX;
+    uint64_t length = s->mode_phase < 32 ? (uint64_t)s->tune.mode_first << s->mode_phase : UINT64_MAX;
     s->next_mode_switch = add_saturating(s->next_mode_switch, length);
     s->stats.mode_switches++;
     restart(s);
@@ -917,8 +1130,11 @@ int solver_solve(Solver *s) {
             s->stats.conflicts++;
             if (s->decision_level == 0)
                 return answer_unsat(s);
-            if (s->stable)
+            update_best(s, s->trail_lim[s->decision_level]);
+            if (s->stable) {
                 update_target(s);
+                s->stable_conflicts++;
+            }
             uint32_t lbd;
             uint32_t back = analyze(s, &lbd);
             proof_add(s->proof, s->learnt, s->learnt_size);
@@ -951,9 +1167,27 @@ int solver_solve(Solver *s) {
         }
         if (s->stats.conflicts >= s->next_reduce) {
             solver_reduce(s);
-            s->next_reduce = add_saturating(s->next_reduce, REDUCE_FIRST + REDUCE_STEP * s->stats.reductions);
+            s->next_reduce = add_saturating(s->next_reduce, s->tune.reduce_first +
+                                                                (uint64_t)s->tune.reduce_step * s->stats.reductions);
             if (proof_failed(s->proof))
                 return SOLVER_UNKNOWN;
+            if (s->tune.inprocess) {
+                uint64_t budget = (s->stats.propagations - s->vivify_base) * s->tune.vivify_percent / 100;
+                if (budget > 0) {
+                    if (vivify(s, budget))
+                        return answer_unsat(s);
+                    if (proof_failed(s->proof))
+                        return SOLVER_UNKNOWN;
+                    /* Level 0 now: propagate and simplify what it found first. */
+                    continue;
+                }
+            }
+        }
+        if (s->tune.inprocess && s->stable && s->stable_conflicts >= s->next_rephase) {
+            rephase(s);
+            uint64_t gap = (uint64_t)s->tune.rephase_unit * (s->stats.rephases + 1);
+            s->next_rephase = add_saturating(s->stable_conflicts, gap);
+            continue;
         }
         uint32_t lit = pick_branch(s);
         if (lit == LIT_UNDEF)
@@ -980,6 +1214,14 @@ int solver_decide(Solver *s, uint32_t lit) {
     assign(s, lit, REASON_NONE);
     return propagate(s);
 }
+
+int solver_vivify(Solver *s, uint64_t budget) { return vivify(s, budget); }
+
+int solver_rephase(Solver *s) { return rephase(s); }
+
+void solver_record_best(Solver *s) { update_best(s, s->trail_size); }
+
+int solver_phase(const Solver *s, uint32_t v) { return s->phase[v] ? 1 : -1; }
 
 static int same_literals(const uint32_t *a, const uint32_t *b, size_t n) {
     for (size_t i = 0; i < n; i++) {
