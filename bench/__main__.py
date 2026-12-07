@@ -16,6 +16,9 @@ COMMANDS = {
     "rnd250": ("bench.certify", "cmd_rnd250"),
     "verified": ("bench.certify", "cmd_verified"),
     "determinism": ("bench.certify", "cmd_determinism"),
+    "dimacs": ("bench.criteria", "cmd_dimacs"),
+    "reject": ("bench.criteria", "cmd_reject"),
+    "diff": ("bench.criteria", "cmd_diff"),
 }
 
 
