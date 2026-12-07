@@ -19,6 +19,15 @@ COMMANDS = {
     "dimacs": ("bench.criteria", "cmd_dimacs"),
     "reject": ("bench.criteria", "cmd_reject"),
     "diff": ("bench.criteria", "cmd_diff"),
+    "instances": ("bench.mainrun", "cmd_instances"),
+    "measure": ("bench.mainrun", "cmd_measure"),
+    "main-correct": ("bench.mainrun", "cmd_main_correct"),
+    "main-cert": ("bench.mainrun", "cmd_main_cert"),
+    "crashes": ("bench.mainrun", "cmd_crashes"),
+    "vs-minisat": ("bench.mainrun", "cmd_vs_minisat"),
+    "proof-columns": ("bench.mainrun", "cmd_proof_columns"),
+    "memory": ("bench.mainrun", "cmd_memory"),
+    "conditions": ("bench.mainrun", "cmd_conditions"),
 }
 
 
