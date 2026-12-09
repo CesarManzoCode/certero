@@ -18,7 +18,7 @@ El código lo genera IA (Claude, de Anthropic); el proyecto lo declara así en s
 | K0 | Fundación: contrato, investigación con fuentes fijadas, plan | Terminada |
 | K1 | Solucionador certificado sobre SATLIB, diferencial contra Kissat y CaDiCaL, referencias compiladas | Cerrada |
 | K2 | Rendimiento, medición del Main 2025 sin red, instancias inéditas | Cerrada |
-| K3 | Informe publicado y paquete de inscripción | En curso: informe del Main 2025 publicado (versión 1.0.0) y paquete de inscripción preparado en [`competition/`](competition/README.md) |
+| K3 | Informe publicado y paquete de inscripción | Cerrada |
 
 ## Compilar y usar
 
@@ -60,6 +60,23 @@ El informe completo está en [`results/REPORT.md`](results/REPORT.md): conclusi�
 | kissat | 18 | 25 | 43 | 27580.0 |
 
 `sat`, `unsat` y `solved` cuentan instancias resueltas; `par2` está en segundos. En esta medición el pico de memoria de certero fue 519 760 KiB y el de drat-trim 1 892 000 KiB; la prueba UNSAT más grande midió 2 617 040 716 bytes y la verificación más larga tardó 633.829 s. Límites de esta comparación: [`LIMITATIONS.md`](LIMITATIONS.md).
+
+Veredictos al cerrar K3 (2026-12-09), con certero 1.0.0, sobre lo publicado:
+
+| Criterio | Veredicto |
+| --- | --- |
+| `results/main2025.csv` y `results/conditions.json` | copia exacta de `work/runs/main/` |
+| `report` | `PASA informe` |
+| `vs-minisat` | `PASA certero>=minisat` (27 frente a 20) |
+| `proof-columns` | `PASA columnas-prueba` |
+| `description` | `PASA descripcion` (2 páginas) |
+| `competition/submission.json` | campos obligatorios, cake_lpr y las 20 instancias inéditas |
+| `published` | `PASA push` |
+
+- Las 60 corridas de certero 1.0.0 terminaron sin señal; sus 13 SAT tienen el modelo aceptado y sus 14 UNSAT la prueba verificada por drat-trim. Las 33 restantes son `UNKNOWN` por el límite de 600 s.
+- El paquete de inscripción está en [`competition/`](competition/README.md): `description.pdf` (2 páginas) y `submission.json`, con los pasos que faltan para la convocatoria de 2027.
+
+`make check` pasa: 810 comprobaciones de los tests en C y 85 tests en Python.
 
 ### K1: corrección certificada
 
