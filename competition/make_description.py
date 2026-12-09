@@ -249,7 +249,7 @@ def content(version, lines, rows, cond):
         ("table", ("solver", "SAT", "UNSAT", "solved", "PAR-2"), rows),
         p(f"certero solved {cert[3]} instances ({cert[1]} SAT, {cert[2]} UNSAT) with a "
           f"certified answer; the reference solvers solved {others}. The measured binary was "
-          f"certero 0.2.0, whose solver is that of {version} except for the version string. "
+          f"certero {version}. "
           f"These numbers come from a {cond['time_limit_s']} s limit on a desktop machine and do not predict the "
           f"results of the competition."),
         p("As new benchmarks we submit 20 random 3-SAT formulas with 340 variables (ratio "

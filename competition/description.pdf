@@ -126,7 +126,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
 endobj
 9 0 obj
-<< /Length 6234 >>
+<< /Length 6072 >>
 stream
 BT 0.83 Tw 54 728.5 Td /F1 10 Tf (were ) Tj (checked ) Tj (by ) Tj (drat-trim ) Tj (within ) Tj (3000 ) Tj (s. ) Tj (A ) Tj (certero ) Tj (answer) Tj ET
 BT 0.22 Tw 54 716.5 Td /F1 10 Tf (counts ) Tj (only ) Tj (if ) Tj (certified; ) Tj (the ) Tj (reference ) Tj (solvers ) Tj (write ) Tj (no ) Tj (proof,) Tj ET
@@ -135,47 +135,46 @@ BT 0 Tw 54 692.5 Td /F1 10 Tf (not ) Tj (rank ) Tj (speed. ) Tj (PAR-2 ) Tj (cou
 0.8 w 54 684 m 297 684 l S
 BT 0 Tw /F2 10 Tf 58 674.5 Td (solver) Tj ET BT 0 Tw /F2 10 Tf 149.55 674.5 Td (SAT) Tj ET BT 0 Tw /F2 10 Tf 180.11 674.5 Td (UNSAT) Tj ET BT 0 Tw /F2 10 Tf 222.33 674.5 Td (solved) Tj ET BT 0 Tw /F2 10 Tf 264.12 674.5 Td (PAR-2) Tj ET
 0.5 w 54 672 m 297 672 l S
-BT 0 Tw /F1 10 Tf 58 662.5 Td (certero) Tj ET BT 0 Tw /F1 10 Tf 159 662.5 Td (12) Tj ET BT 0 Tw /F1 10 Tf 204 662.5 Td (14) Tj ET BT 0 Tw /F1 10 Tf 239 662.5 Td (26) Tj ET BT 0 Tw /F1 10 Tf 260.5 662.5 Td (43248.6) Tj ET
+BT 0 Tw /F1 10 Tf 58 662.5 Td (certero) Tj ET BT 0 Tw /F1 10 Tf 159 662.5 Td (13) Tj ET BT 0 Tw /F1 10 Tf 204 662.5 Td (14) Tj ET BT 0 Tw /F1 10 Tf 239 662.5 Td (27) Tj ET BT 0 Tw /F1 10 Tf 260.5 662.5 Td (43003.3) Tj ET
 BT 0 Tw /F1 10 Tf 58 650.5 Td (minisat) Tj ET BT 0 Tw /F1 10 Tf 159 650.5 Td (11) Tj ET BT 0 Tw /F1 10 Tf 209 650.5 Td (9) Tj ET BT 0 Tw /F1 10 Tf 239 650.5 Td (20) Tj ET BT 0 Tw /F1 10 Tf 260.5 650.5 Td (50121.4) Tj ET
 BT 0 Tw /F1 10 Tf 58 638.5 Td (glucose) Tj ET BT 0 Tw /F1 10 Tf 159 638.5 Td (11) Tj ET BT 0 Tw /F1 10 Tf 204 638.5 Td (17) Tj ET BT 0 Tw /F1 10 Tf 239 638.5 Td (28) Tj ET BT 0 Tw /F1 10 Tf 260.5 638.5 Td (42012.5) Tj ET
 BT 0 Tw /F1 10 Tf 58 626.5 Td (cadical) Tj ET BT 0 Tw /F1 10 Tf 159 626.5 Td (10) Tj ET BT 0 Tw /F1 10 Tf 204 626.5 Td (23) Tj ET BT 0 Tw /F1 10 Tf 239 626.5 Td (33) Tj ET BT 0 Tw /F1 10 Tf 260.5 626.5 Td (36004.6) Tj ET
 BT 0 Tw /F1 10 Tf 58 614.5 Td (kissat) Tj ET BT 0 Tw /F1 10 Tf 159 614.5 Td (18) Tj ET BT 0 Tw /F1 10 Tf 204 614.5 Td (25) Tj ET BT 0 Tw /F1 10 Tf 239 614.5 Td (43) Tj ET BT 0 Tw /F1 10 Tf 260.5 614.5 Td (27580.0) Tj ET
 0.8 w 54 612 m 297 612 l S
-BT 1.82 Tw 54 596.5 Td /F1 10 Tf (certero ) Tj (solved ) Tj (26 ) Tj (instances ) Tj (\(12 ) Tj (SAT, ) Tj (14 ) Tj (UNSAT\) ) Tj (with ) Tj (a) Tj ET
+BT 1.82 Tw 54 596.5 Td /F1 10 Tf (certero ) Tj (solved ) Tj (27 ) Tj (instances ) Tj (\(13 ) Tj (SAT, ) Tj (14 ) Tj (UNSAT\) ) Tj (with ) Tj (a) Tj ET
 BT 1.79 Tw 54 584.5 Td /F1 10 Tf (certified ) Tj (answer; ) Tj (the ) Tj (reference ) Tj (solvers ) Tj (solved ) Tj (MiniSat ) Tj (20,) Tj ET
 BT 1.25 Tw 54 572.5 Td /F1 10 Tf (Glucose ) Tj (28, ) Tj (CaDiCaL ) Tj (33, ) Tj (Kissat ) Tj (43. ) Tj (The ) Tj (measured ) Tj (binary) Tj ET
-BT 1.44 Tw 54 560.5 Td /F1 10 Tf (was ) Tj (certero ) Tj (0.2.0, ) Tj (whose ) Tj (solver ) Tj (is ) Tj (that ) Tj (of ) Tj (1.0.0 ) Tj (except ) Tj (for) Tj ET
-BT 0.94 Tw 54 548.5 Td /F1 10 Tf (the ) Tj (version ) Tj (string. ) Tj (These ) Tj (numbers ) Tj (come ) Tj (from ) Tj (a ) Tj (600 ) Tj (s ) Tj (limit) Tj ET
-BT 1.11 Tw 54 536.5 Td /F1 10 Tf (on ) Tj (a ) Tj (desktop ) Tj (machine ) Tj (and ) Tj (do ) Tj (not ) Tj (predict ) Tj (the ) Tj (results ) Tj (of ) Tj (the) Tj ET
-BT 0 Tw 54 524.5 Td /F1 10 Tf (competition.) Tj ET
-BT 0.59 Tw 54 509.5 Td /F1 10 Tf (As ) Tj (new ) Tj (benchmarks ) Tj (we ) Tj (submit ) Tj (20 ) Tj (random ) Tj (3-SAT ) Tj (formulas) Tj ET
-BT 0.12 Tw 54 497.5 Td /F1 10 Tf (with ) Tj (340 ) Tj (variables ) Tj (\(ratio ) Tj (4.26\), ) Tj (produced ) Tj (by ) Tj (the ) Tj (generator ) Tj (of) Tj ET
-BT 1.85 Tw 54 485.5 Td /F1 10 Tf (the ) Tj (project ) Tj (and ) Tj (absent ) Tj (from ) Tj (GBD; ) Tj (MiniSat ) Tj (did ) Tj (not ) Tj (finish) Tj ET
-BT 0 Tw 54 473.5 Td /F1 10 Tf (any ) Tj (of ) Tj (them ) Tj (within ) Tj (60 ) Tj (s ) Tj (on ) Tj (our ) Tj (machine.) Tj ET
-BT 0 Tw 54 455.5 Td /F2 10 Tf (VII. ) Tj (AI ) Tj (Declaration) Tj ET
-BT 0 Tw 54 443.5 Td /F1 10 Tf (Code ) Tj (base: ) Tj (certero ) Tj (1.0.0, ) Tj (written ) Tj (from ) Tj (scratch) Tj ET
-BT 0 Tw 54 431.5 Td /F1 10 Tf (Lines ) Tj (changed: ) Tj (3241) Tj ET
-BT 0 Tw 54 419.5 Td /F1 10 Tf (Lines ) Tj (generated ) Tj (by ) Tj (AI: ) Tj (3241) Tj ET
-BT 0 Tw 54 407.5 Td /F1 10 Tf (Heuristics ) Tj (tuned ) Tj (by ) Tj (AI: ) Tj (1-UIP ) Tj (learning ) Tj (with ) Tj (recursive) Tj ET
-BT 0 Tw 66 395.5 Td /F1 10 Tf (minimization, ) Tj (EVSIDS ) Tj (\(decay ) Tj (0.95\), ) Tj (phase ) Tj (saving ) Tj (with) Tj ET
-BT 0 Tw 66 383.5 Td /F1 10 Tf (negative ) Tj (initial ) Tj (phase, ) Tj (target ) Tj (phases ) Tj (in ) Tj (stable ) Tj (mode,) Tj ET
-BT 0 Tw 66 371.5 Td /F1 10 Tf (focused ) Tj (and ) Tj (stable ) Tj (mode ) Tj (switching, ) Tj (EMA-of-LBD) Tj ET
-BT 0 Tw 66 359.5 Td /F1 10 Tf (restarts, ) Tj (Luby ) Tj (restarts ) Tj (in ) Tj (stable ) Tj (mode, ) Tj (three-tier ) Tj (learned) Tj ET
-BT 0 Tw 66 347.5 Td /F1 10 Tf (clause ) Tj (reduction, ) Tj (level-0 ) Tj (simplification) Tj ET
-BT 2.75 Tw 54 332.5 Td /F1 10 Tf (All ) Tj (3241 ) Tj (lines ) Tj (of ) Tj (src/*.c ) Tj (and ) Tj (src/*.h ) Tj (are ) Tj (new ) Tj (and ) Tj (were) Tj ET
-BT 2.85 Tw 54 320.5 Td /F1 10 Tf (generated ) Tj (by ) Tj (AI: ) Tj (Claude, ) Tj (by ) Tj (Anthropic, ) Tj (through ) Tj (Claude) Tj ET
-BT 4.01 Tw 54 308.5 Td /F1 10 Tf (Code. ) Tj (The ) Tj (heuristics ) Tj (above ) Tj (and ) Tj (their ) Tj (parameters ) Tj (were) Tj ET
-BT 0 Tw 54 296.5 Td /F1 10 Tf (chosen ) Tj (by ) Tj (the ) Tj (AI.) Tj ET
-BT 0 Tw 54 278.5 Td /F2 10 Tf (Availability) Tj ET
-BT 19.83 Tw 54 266.5 Td /F1 10 Tf (Source ) Tj (code, ) Tj (bench ) Tj (and ) Tj (raw ) Tj (results:) Tj ET
-BT 0 Tw 54 254.5 Td /F1 10 Tf (https://github.com/CesarManzoCode/certero ) Tj (\(MIT ) Tj (license\).) Tj ET
-BT 0 Tw 54 236.5 Td /F2 10 Tf (References) Tj ET
-BT 3.66 Tw 54 224.5 Td /F1 10 Tf ([1] ) Tj (N. ) Tj (Wetzler, ) Tj (M. ) Tj (J. ) Tj (H. ) Tj (Heule ) Tj (and ) Tj (W. ) Tj (A. ) Tj (Hunt ) Tj (Jr.,) Tj ET
-BT 7.21 Tw 54 212.5 Td /F1 10 Tf (DRAT-trim: ) Tj (Efficient ) Tj (checking ) Tj (and ) Tj (trimming ) Tj (using) Tj ET
-BT 0 Tw 54 200.5 Td /F1 10 Tf (expressive ) Tj (clausal ) Tj (proofs, ) Tj (SAT ) Tj (2014.) Tj ET
-BT 0.51 Tw 54 185.5 Td /F1 10 Tf ([2] ) Tj (Y. ) Tj (K. ) Tj (Tan, ) Tj (M. ) Tj (J. ) Tj (H. ) Tj (Heule ) Tj (and ) Tj (M. ) Tj (O. ) Tj (Myreen, ) Tj (cake_lpr:) Tj ET
-BT 4.17 Tw 54 173.5 Td /F1 10 Tf (Verified ) Tj (propagation ) Tj (redundancy ) Tj (checking ) Tj (in ) Tj (CakeML,) Tj ET
-BT 0 Tw 54 161.5 Td /F1 10 Tf (TACAS ) Tj (2021.) Tj ET
+BT 1.05 Tw 54 560.5 Td /F1 10 Tf (was ) Tj (certero ) Tj (1.0.0. ) Tj (These ) Tj (numbers ) Tj (come ) Tj (from ) Tj (a ) Tj (600 ) Tj (s ) Tj (limit) Tj ET
+BT 1.11 Tw 54 548.5 Td /F1 10 Tf (on ) Tj (a ) Tj (desktop ) Tj (machine ) Tj (and ) Tj (do ) Tj (not ) Tj (predict ) Tj (the ) Tj (results ) Tj (of ) Tj (the) Tj ET
+BT 0 Tw 54 536.5 Td /F1 10 Tf (competition.) Tj ET
+BT 0.59 Tw 54 521.5 Td /F1 10 Tf (As ) Tj (new ) Tj (benchmarks ) Tj (we ) Tj (submit ) Tj (20 ) Tj (random ) Tj (3-SAT ) Tj (formulas) Tj ET
+BT 0.12 Tw 54 509.5 Td /F1 10 Tf (with ) Tj (340 ) Tj (variables ) Tj (\(ratio ) Tj (4.26\), ) Tj (produced ) Tj (by ) Tj (the ) Tj (generator ) Tj (of) Tj ET
+BT 1.85 Tw 54 497.5 Td /F1 10 Tf (the ) Tj (project ) Tj (and ) Tj (absent ) Tj (from ) Tj (GBD; ) Tj (MiniSat ) Tj (did ) Tj (not ) Tj (finish) Tj ET
+BT 0 Tw 54 485.5 Td /F1 10 Tf (any ) Tj (of ) Tj (them ) Tj (within ) Tj (60 ) Tj (s ) Tj (on ) Tj (our ) Tj (machine.) Tj ET
+BT 0 Tw 54 467.5 Td /F2 10 Tf (VII. ) Tj (AI ) Tj (Declaration) Tj ET
+BT 0 Tw 54 455.5 Td /F1 10 Tf (Code ) Tj (base: ) Tj (certero ) Tj (1.0.0, ) Tj (written ) Tj (from ) Tj (scratch) Tj ET
+BT 0 Tw 54 443.5 Td /F1 10 Tf (Lines ) Tj (changed: ) Tj (3241) Tj ET
+BT 0 Tw 54 431.5 Td /F1 10 Tf (Lines ) Tj (generated ) Tj (by ) Tj (AI: ) Tj (3241) Tj ET
+BT 0 Tw 54 419.5 Td /F1 10 Tf (Heuristics ) Tj (tuned ) Tj (by ) Tj (AI: ) Tj (1-UIP ) Tj (learning ) Tj (with ) Tj (recursive) Tj ET
+BT 0 Tw 66 407.5 Td /F1 10 Tf (minimization, ) Tj (EVSIDS ) Tj (\(decay ) Tj (0.95\), ) Tj (phase ) Tj (saving ) Tj (with) Tj ET
+BT 0 Tw 66 395.5 Td /F1 10 Tf (negative ) Tj (initial ) Tj (phase, ) Tj (target ) Tj (phases ) Tj (in ) Tj (stable ) Tj (mode,) Tj ET
+BT 0 Tw 66 383.5 Td /F1 10 Tf (focused ) Tj (and ) Tj (stable ) Tj (mode ) Tj (switching, ) Tj (EMA-of-LBD) Tj ET
+BT 0 Tw 66 371.5 Td /F1 10 Tf (restarts, ) Tj (Luby ) Tj (restarts ) Tj (in ) Tj (stable ) Tj (mode, ) Tj (three-tier ) Tj (learned) Tj ET
+BT 0 Tw 66 359.5 Td /F1 10 Tf (clause ) Tj (reduction, ) Tj (level-0 ) Tj (simplification) Tj ET
+BT 2.75 Tw 54 344.5 Td /F1 10 Tf (All ) Tj (3241 ) Tj (lines ) Tj (of ) Tj (src/*.c ) Tj (and ) Tj (src/*.h ) Tj (are ) Tj (new ) Tj (and ) Tj (were) Tj ET
+BT 2.85 Tw 54 332.5 Td /F1 10 Tf (generated ) Tj (by ) Tj (AI: ) Tj (Claude, ) Tj (by ) Tj (Anthropic, ) Tj (through ) Tj (Claude) Tj ET
+BT 4.01 Tw 54 320.5 Td /F1 10 Tf (Code. ) Tj (The ) Tj (heuristics ) Tj (above ) Tj (and ) Tj (their ) Tj (parameters ) Tj (were) Tj ET
+BT 0 Tw 54 308.5 Td /F1 10 Tf (chosen ) Tj (by ) Tj (the ) Tj (AI.) Tj ET
+BT 0 Tw 54 290.5 Td /F2 10 Tf (Availability) Tj ET
+BT 19.83 Tw 54 278.5 Td /F1 10 Tf (Source ) Tj (code, ) Tj (bench ) Tj (and ) Tj (raw ) Tj (results:) Tj ET
+BT 0 Tw 54 266.5 Td /F1 10 Tf (https://github.com/CesarManzoCode/certero ) Tj (\(MIT ) Tj (license\).) Tj ET
+BT 0 Tw 54 248.5 Td /F2 10 Tf (References) Tj ET
+BT 3.66 Tw 54 236.5 Td /F1 10 Tf ([1] ) Tj (N. ) Tj (Wetzler, ) Tj (M. ) Tj (J. ) Tj (H. ) Tj (Heule ) Tj (and ) Tj (W. ) Tj (A. ) Tj (Hunt ) Tj (Jr.,) Tj ET
+BT 7.21 Tw 54 224.5 Td /F1 10 Tf (DRAT-trim: ) Tj (Efficient ) Tj (checking ) Tj (and ) Tj (trimming ) Tj (using) Tj ET
+BT 0 Tw 54 212.5 Td /F1 10 Tf (expressive ) Tj (clausal ) Tj (proofs, ) Tj (SAT ) Tj (2014.) Tj ET
+BT 0.51 Tw 54 197.5 Td /F1 10 Tf ([2] ) Tj (Y. ) Tj (K. ) Tj (Tan, ) Tj (M. ) Tj (J. ) Tj (H. ) Tj (Heule ) Tj (and ) Tj (M. ) Tj (O. ) Tj (Myreen, ) Tj (cake_lpr:) Tj ET
+BT 4.17 Tw 54 185.5 Td /F1 10 Tf (Verified ) Tj (propagation ) Tj (redundancy ) Tj (checking ) Tj (in ) Tj (CakeML,) Tj ET
+BT 0 Tw 54 173.5 Td /F1 10 Tf (TACAS ) Tj (2021.) Tj ET
 endstream
 endobj
 xref
@@ -193,5 +192,5 @@ xref
 trailer
 << /Size 10 /Root 1 0 R /Info 5 0 R >>
 startxref
-20542
+20380
 %%EOF

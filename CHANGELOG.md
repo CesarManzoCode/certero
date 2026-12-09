@@ -4,7 +4,7 @@ Historial de cambios y decisiones de certero, en términos del producto. Formato
 
 ## [1.0.0] - 2026-12-08 (K3)
 
-certero 1.0.0 publica la medición del Main 2025 hecha en K2 con certero 0.2.0: las filas crudas de los cinco solucionadores en `results/main2025.csv`, las condiciones de la máquina en `results/conditions.json` y el informe regenerable `results/REPORT.md`. Conclusión declarada antes de medir: comparable. En las 60 instancias, con 600 s y 4 GiB por corrida: certero resolvió 26 con respuesta certificada (PAR-2 43248.6), MiniSat 20 (50121.4), Glucose 28 (42012.5), CaDiCaL 33 (36004.6) y Kissat 43 (27580.0). El solucionador no cambia respecto de 0.2.0 salvo el número de versión. Los límites de la comparación están en `LIMITATIONS.md`.
+certero 1.0.0 publica la medición del Main 2025: las filas crudas de los cinco solucionadores en `results/main2025.csv`, las condiciones de la máquina en `results/conditions.json` y el informe regenerable `results/REPORT.md`. El solucionador no cambia respecto de 0.2.0 salvo el número de versión, pero ese número va dentro del binario y cambia su sha256, así que al cerrar K3 el banco volvió a medir certero 1.0.0 en el Main y reutilizó las filas de K2 de las referencias. Conclusión declarada antes de medir: comparable. En las 60 instancias, con 600 s y 4 GiB por corrida: certero resolvió 27 con respuesta certificada (13 SAT y 14 UNSAT; PAR-2 43003.3), MiniSat 20 (50121.4), Glucose 28 (42012.5), CaDiCaL 33 (36004.6) y Kissat 43 (27580.0). Frente a la medición de 0.2.0, la única instancia que cambió de estado fue `4c037368864330bff3940837ac28ac14.cnf`: `UNKNOWN` a los 600.457 s con 0.2.0 y SAT con modelo aceptado a los 542.024 s con 1.0.0. Los límites de la comparación están en `LIMITATIONS.md`.
 
 ### Añadido
 
