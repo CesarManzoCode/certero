@@ -1,0 +1,35 @@
+{
+  "solver_name": "certero",
+  "authors": [
+    "César Alberto Manzo Olivares"
+  ],
+  "affiliation": "Independent researcher, Guadalajara, Mexico",
+  "contact_email": "",
+  "registration_email": "",
+  "tracks": [
+    "Main (AI-generated sub-track)"
+  ],
+  "proof_checker": "cake_lpr",
+  "benchmarks": [
+    "competition/benchmarks/r340-1.cnf",
+    "competition/benchmarks/r340-2.cnf",
+    "competition/benchmarks/r340-3.cnf",
+    "competition/benchmarks/r340-6.cnf",
+    "competition/benchmarks/r340-7.cnf",
+    "competition/benchmarks/r340-8.cnf",
+    "competition/benchmarks/r340-10.cnf",
+    "competition/benchmarks/r340-12.cnf",
+    "competition/benchmarks/r340-14.cnf",
+    "competition/benchmarks/r340-15.cnf",
+    "competition/benchmarks/r340-16.cnf",
+    "competition/benchmarks/r340-17.cnf",
+    "competition/benchmarks/r340-20.cnf",
+    "competition/benchmarks/r340-21.cnf",
+    "competition/benchmarks/r340-22.cnf",
+    "competition/benchmarks/r340-23.cnf",
+    "competition/benchmarks/r340-27.cnf",
+    "competition/benchmarks/r340-28.cnf",
+    "competition/benchmarks/r340-32.cnf",
+    "competition/benchmarks/r340-35.cnf"
+  ]
+}

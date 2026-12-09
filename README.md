@@ -18,7 +18,7 @@ El código lo genera IA (Claude, de Anthropic); el proyecto lo declara así en s
 | K0 | Fundación: contrato, investigación con fuentes fijadas, plan | Terminada |
 | K1 | Solucionador certificado sobre SATLIB, diferencial contra Kissat y CaDiCaL, referencias compiladas | Cerrada |
 | K2 | Rendimiento, medición del Main 2025 sin red, instancias inéditas | Cerrada |
-| K3 | Informe publicado y paquete de inscripción | En curso: informe del Main 2025 publicado (versión 1.0.0); paquete de inscripción pendiente |
+| K3 | Informe publicado y paquete de inscripción | En curso: informe del Main 2025 publicado (versión 1.0.0) y paquete de inscripción preparado en [`competition/`](competition/README.md) |
 
 ## Compilar y usar
 
@@ -43,6 +43,7 @@ La respuesta sigue el formato de la SAT Competition y el código de salida es 10
 - [`vault/RESEARCH.md`](vault/RESEARCH.md): fuentes primarias con su revisión fijada.
 - [`LIMITATIONS.md`](LIMITATIONS.md): lo que el proyecto no demuestra.
 - [`CHANGELOG.md`](CHANGELOG.md): historial de cambios.
+- [`competition/README.md`](competition/README.md): paquete de inscripción a la SAT Competition y pasos pendientes.
 
 ## Resultados
 

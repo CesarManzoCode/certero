@@ -31,6 +31,8 @@ COMMANDS = {
     "newbench": ("bench.newbench", "cmd_newbench"),
     "publish": ("bench.report", "cmd_publish"),
     "report": ("bench.report", "cmd_report"),
+    "description": ("bench.competition", "cmd_description"),
+    "published": ("bench.competition", "cmd_published"),
 }
 
 
