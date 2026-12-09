@@ -9,6 +9,11 @@ Fuente única de lo que el proyecto no demuestra. Ningún otro archivo los repit
 - El subconjunto del Main 2025 son 60 instancias de 64 MiB o menos sin comprimir y con resultado conocido en GBD; las instancias más grandes y las de resultado desconocido quedan fuera.
 - El gobernador de CPU y el turbo no se fijan (requieren sudo); solo se registran. Tampoco se vacían cachés entre corridas.
 - Las referencias se compilan desde fuentes fijadas con el GCC de la máquina; MiniSat necesita `-fpermissive` y enlace dinámico de zlib con GCC 16. No son los binarios de la competencia.
+- En la medición del Main de K2, certero resolvió 26 de las 60 instancias (12 SAT, 14 UNSAT): más que MiniSat (20) y menos que Glucose (28), CaDiCaL (33) y Kissat (43). No hubo ninguna instancia que resolviera solo certero. Las 34 restantes terminaron en `UNKNOWN` por el límite de 600 s.
+- En 8 de sus 18 respuestas SAT del Main, CaDiCaL 3.1.0 (`cadical -q`) imprimió líneas `v` sin todas las variables de la cabecera; el comprobador de modelos las rechaza (una variable sin valor no satisface nada) y cuentan como no resueltas. El conteo y el PAR-2 de CaDiCaL quedan por debajo de lo que resolvió; no se comprobó por qué imprime un modelo parcial.
+- `work/runs/main/conditions.json` guarda en `started` y `finished` la hora de la última invocación de `measure`. Si una medición completa se vuelve a invocar y reutiliza las filas, ambas marcas pasan a ser las de esa invocación y no las de la medición (en K2: `2026-12-09T03:45:40Z` en las dos, aunque las corridas son del 2026-12-07 y 2026-12-08).
+- Cada solucionador corrió una sola vez por instancia del Main; no hay repeticiones ni medida de la variación entre corridas, y los tiempos cercanos al límite pueden cambiar la cuenta de resueltas de una medición a otra.
+- El criterio de las instancias inéditas da a MiniSat 60 s y a certero 3600 s: que una instancia sea "interesante" no significa que certero la resuelva antes que MiniSat. Las 20 son 3-SAT aleatorias de 340 variables de un solo generador; no representan instancias industriales.
 
 ## Solucionador
 
@@ -19,6 +24,7 @@ Fuente única de lo que el proyecto no demuestra. Ningún otro archivo los repit
 - La vivificación prueba cada aprendida de nivel núcleo o nivel 2 una sola vez y, con su presupuesto del 10 % de las propagaciones de la búsqueda, puede no llegar a todas. Fortalece solo con los literales en el orden en que están guardados en la cláusula; otro orden podría quitar más literales. Para vivificar retrocede al nivel 0, así que cada ronda equivale a un reinicio no contado como tal.
 - La lectura reserva por adelantado espacio para a lo sumo 2^24 cláusulas y tres literales por cláusula, según la cabecera; más allá de eso las estructuras crecen duplicándose. La simplificación de nivel 0 recorre toda la arena cada vez que aparecen unidades nuevas en nivel 0; en fórmulas de millones de cláusulas con muchas unidades sueltas ese costo puede pesar. Ninguno de estos costos está medido todavía en el Main 2025.
 - La subsunción es solo hacia atrás: cada cláusula nueva o fortalecida busca las que subsume, pero una cláusula ya procesada no vuelve a buscarse si otra se acorta después; puede quedar alguna cláusula subsumida.
+- `--time-limit` se comprueba cada 1024 conflictos, así que certero puede responder después del límite: en el Main de K2 respondió `UNKNOWN` hasta 2.129 s después de los 600 s.
 
 ## Certificados
 

@@ -4,6 +4,10 @@ Historial de cambios y decisiones de certero, en términos del producto. Formato
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09 (K2)
+
+certero 0.2.0 añade inprocesamiento certificado y lectura de instancias grandes, y se mide por primera vez en instancias del Main 2025 de la SAT Competition, sin red, frente a MiniSat, Glucose, CaDiCaL y Kissat. Al cierre, con 600 s y 4 GiB por corrida en 60 instancias: certero resolvió 26 con su respuesta certificada (12 SAT con modelo aceptado y 14 UNSAT con la prueba verificada por drat-trim), MiniSat 20, Glucose 28, CaDiCaL 33 y Kissat 43; PAR-2 de certero 43248.6 frente a 50121.4 de MiniSat. Ninguna respuesta de certero contradice a GBD ni a una referencia, ninguna corrida terminó por una señal y ningún pico de memoria pasó de 4 GiB. En las 20 instancias inéditas de 340 variables, MiniSat no terminó ninguna en 60 s y certero dio respuesta certificada en las 20, en 441.317 s o menos. Las condiciones y los límites de esta comparación están en `LIMITATIONS.md`.
+
 ### Añadido
 
 - Inprocesamiento certificado (K2, versión 0.2.0). Después de cada reducción, la vivificación recorre en orden de la arena las aprendidas de nivel núcleo y nivel 2 que aún no probó: asigna en nivel 1 la negación de sus literales uno a uno y propaga; si aparece un conflicto o un literal de la cláusula queda verdadero, la versión fortalecida (RUP) se añade a la prueba antes de borrar la original. Su presupuesto es el 10 % de las propagaciones de la búsqueda desde la vivificación anterior, y sus propagaciones se cuentan aparte. En modo estable, el rephasing alterna la mejor fase vista (la del trail más largo sin conflicto) y la fase original negativa; el rephasing j llega 1000·j conflictos de modo estable después del anterior. La salida `c` informa ambas técnicas.
