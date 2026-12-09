@@ -18,7 +18,7 @@ El código lo genera IA (Claude, de Anthropic); el proyecto lo declara así en s
 | K0 | Fundación: contrato, investigación con fuentes fijadas, plan | Terminada |
 | K1 | Solucionador certificado sobre SATLIB, diferencial contra Kissat y CaDiCaL, referencias compiladas | Cerrada |
 | K2 | Rendimiento, medición del Main 2025 sin red, instancias inéditas | Cerrada |
-| K3 | Informe publicado y paquete de inscripción | Pendiente |
+| K3 | Informe publicado y paquete de inscripción | En curso: informe del Main 2025 publicado (versión 1.0.0); paquete de inscripción pendiente |
 
 ## Compilar y usar
 
@@ -46,6 +46,20 @@ La respuesta sigue el formato de la SAT Competition y el código de salida es 10
 
 ## Resultados
 
+### Main 2025 (K3)
+
+El informe completo está en [`results/REPORT.md`](results/REPORT.md): conclusión, condiciones de medición, respuestas no contadas y resultados por instancia. Lo genera `python3 -m bench report` desde [`results/main2025.csv`](results/main2025.csv) (las filas crudas de la medición de K2, publicadas con `python3 -m bench publish`) y [`results/conditions.json`](results/conditions.json). Midió certero 0.2.0 frente a MiniSat, Glucose, CaDiCaL y Kissat sobre las 60 instancias del subconjunto del Main 2025, con 600 s y 4 GiB por corrida.
+
+| solver | sat | unsat | solved | par2 |
+| --- | --- | --- | --- | --- |
+| certero | 12 | 14 | 26 | 43248.6 |
+| minisat | 11 | 9 | 20 | 50121.4 |
+| glucose | 11 | 17 | 28 | 42012.5 |
+| cadical | 10 | 23 | 33 | 36004.6 |
+| kissat | 18 | 25 | 43 | 27580.0 |
+
+`sat`, `unsat` y `solved` cuentan instancias resueltas; `par2` está en segundos. Límites de esta comparación: [`LIMITATIONS.md`](LIMITATIONS.md).
+
 ### K1: corrección certificada
 
 Veredictos del banco al cerrar K1 (2026-12-07), con certero 0.1.0. Cada uno lo imprime `python3 -m bench <subcomando>`; las corridas crudas quedan en `work/runs/`.
@@ -70,17 +84,7 @@ Veredictos del banco al cerrar K1 (2026-12-07), con certero 0.1.0. Cada uno lo i
 
 ### K2: medición del Main 2025 e instancias inéditas
 
-Medido al cerrar K2 (2026-12-09) con certero 0.2.0, en un AMD Ryzen 5 5600G con kernel 7.3.7-arch1-1, gobernador `powersave`, turbo activo y gcc 16.2.1, dentro de un espacio de nombres sin red (solo `lo`). Cada solucionador corrió sobre las 60 instancias del subconjunto del Main 2025 con 600 s, 4 GiB y 3 corridas simultáneas; las UNSAT de certero se verificaron con drat-trim con 3000 s. Las cifras salen de `work/runs/main/*/runs.csv` con la definición de resuelta y de PAR-2 de `bench/scoring.py`; el informe regenerable (`results/REPORT.md`) llega en K3.
-
-| solucionador | sat | unsat | resueltas | PAR-2 |
-| --- | --- | --- | --- | --- |
-| certero 0.2.0 | 12 | 14 | 26 | 43248.6 |
-| MiniSat | 11 | 9 | 20 | 50121.4 |
-| Glucose | 11 | 17 | 28 | 42012.5 |
-| CaDiCaL | 10 | 23 | 33 | 36004.6 |
-| Kissat | 18 | 25 | 43 | 27580.0 |
-
-La comparación es "comparable": certero escribe y certifica una prueba en cada corrida y las referencias no. Antes de leer la tabla, ver [`LIMITATIONS.md`](LIMITATIONS.md), en particular lo que afecta al conteo de CaDiCaL.
+Medido al cerrar K2 (2026-12-09) con certero 0.2.0, en un AMD Ryzen 5 5600G con kernel 7.3.7-arch1-1, gobernador `powersave`, turbo activo y gcc 16.2.1, dentro de un espacio de nombres sin red (solo `lo`), con 600 s y 4 GiB por corrida y 3 corridas simultáneas; las UNSAT de certero se verificaron con drat-trim con 3000 s. La tabla por solucionador está en la sección «Main 2025 (K3)».
 
 | Subcomando | Veredicto |
 | --- | --- |

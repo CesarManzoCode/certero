@@ -1,0 +1,17 @@
+{
+  "boost": "1",
+  "compiler": "gcc (GCC) 16.2.1 20260810",
+  "cpu_model": "AMD Ryzen 5 5600G with Radeon Graphics",
+  "finished": "2026-12-09T03:45:40Z",
+  "governor": "powersave",
+  "isolation": "unshare --user --map-current-user --net",
+  "kernel": "7.3.7-arch1-1",
+  "memory_limit_bytes": 4294967296,
+  "network_interfaces": [
+    "lo"
+  ],
+  "parallel_runs": 3,
+  "started": "2026-12-09T03:45:40Z",
+  "time_limit_s": 600,
+  "verify_limit_s": 3000
+}

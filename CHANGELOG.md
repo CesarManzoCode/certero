@@ -2,7 +2,13 @@
 
 Historial de cambios y decisiones de certero, en términos del producto. Formato basado en Keep a Changelog; versiones según SemVer.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-08 (K3)
+
+certero 1.0.0 publica la medición del Main 2025 hecha en K2 con certero 0.2.0: las filas crudas de los cinco solucionadores en `results/main2025.csv`, las condiciones de la máquina en `results/conditions.json` y el informe regenerable `results/REPORT.md`. Conclusión declarada antes de medir: comparable. En las 60 instancias, con 600 s y 4 GiB por corrida: certero resolvió 26 con respuesta certificada (PAR-2 43248.6), MiniSat 20 (50121.4), Glucose 28 (42012.5), CaDiCaL 33 (36004.6) y Kissat 43 (27580.0). El solucionador no cambia respecto de 0.2.0 salvo el número de versión. Los límites de la comparación están en `LIMITATIONS.md`.
+
+### Añadido
+
+- Publicación de resultados (K3): `python3 -m bench publish` copia los `runs.csv` del Main de los cinco solucionadores a `results/main2025.csv` (una cabecera, orden certero, minisat, glucose, cadical, kissat y, dentro de cada uno, por instancia; filas byte a byte) y `conditions.json` a `results/conditions.json`. `python3 -m bench report` escribe `results/REPORT.md` de forma determinista: la conclusión, la tabla de resueltas y PAR-2 por solucionador, las respuestas que no cuentan y por qué, las condiciones de medición, los sha256 de los binarios y, por instancia, la respuesta y el tiempo de cada solucionador con el tamaño de la prueba y el tiempo y la memoria de verificación de certero. Después vuelve a contar resueltas y PAR-2 desde el CSV por un camino propio (lectura de líneas y PAR-2 en milisegundos enteros, sin `bench/scoring.py`) y lo compara con la tabla escrita; `report --check` solo compara. Tests nuevos en `tests/test_report.py`.
 
 ## [0.2.0] - 2026-12-09 (K2)
 

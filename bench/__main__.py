@@ -29,6 +29,8 @@ COMMANDS = {
     "memory": ("bench.mainrun", "cmd_memory"),
     "conditions": ("bench.mainrun", "cmd_conditions"),
     "newbench": ("bench.newbench", "cmd_newbench"),
+    "publish": ("bench.report", "cmd_publish"),
+    "report": ("bench.report", "cmd_report"),
 }
 
 

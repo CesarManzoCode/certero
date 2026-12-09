@@ -1,6 +1,6 @@
 # Single check entry point (vault/CONTRACT.md §2): `make check` builds the
 # solver, runs the C tests and then the Python tests, if any.
-VERSION = 0.2.0
+VERSION = 1.0.0
 
 CC = gcc
 CFLAGS = -std=c11 -O3 -DNDEBUG -Wall -Wextra -Werror
